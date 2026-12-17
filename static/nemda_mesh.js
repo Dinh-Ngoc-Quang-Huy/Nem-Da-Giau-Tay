@@ -20,7 +20,7 @@
     bacon:     { cx: 0.55, neckV: 0.48, nearSh: [0.37, 0.52], nearEdge: 0.395, nearTip: [0.29, 0.82], farSh: [0.76, 0.54], farEdge: 0.780, farTip: [0.86, 0.80], crotchU: 0.56, hipV: 0.83 },
     barbie:    { cx: 0.56, neckV: 0.44, nearSh: [0.35, 0.49], nearEdge: 0.382, nearTip: [0.25, 0.84], farSh: [0.79, 0.52], farEdge: 0.805, farTip: [0.90, 0.81], crotchU: 0.56, hipV: 0.83 },
     valiente:  { cx: 0.62, neckV: 0.48, nearSh: [0.42, 0.52], nearEdge: 0.435, nearTip: [0.34, 0.82], farSh: [0.84, 0.54], farEdge: 0.855, farTip: [0.93, 0.80], crotchU: 0.62, hipV: 0.83 },
-    sahur:     { cx: 0.54, neckV: 0.43, nearSh: [0.27, 0.47], nearEdge: 0.292, nearTip: [0.24, 0.76], farSh: [0.79, 0.48], farEdge: 0.788, farTip: [0.83, 0.74], crotchU: 0.545, hipV: 0.81 },
+    sahur:     { cx: 0.53, neckV: 0.39, nearSh: [0.32, 0.43], nearEdge: 0.342, nearTip: [0.27, 0.74], farSh: [0.73, 0.44], farEdge: 0.720, farTip: [0.77, 0.73], crotchU: 0.53, hipV: 0.75 },
   };
 
   // Offscreen WebGL viewport with generous padding so raised arms & wide leg strides never clip!

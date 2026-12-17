@@ -84,7 +84,7 @@
     { id: "bacon",     name: "Bacon",     full: "🐷 Heo Punk Bacon",     weapon: "pan",     bg: "#fecdd3", body: "#fda4af", belly: "#ffe4e6", mohawk: "#e11d48", bandana: "#1e293b", head: { fx: 8,  fy: -89, fw: 26, cx: -1, cy: -63 } },
     { id: "barbie",    name: "Barbie",    full: "🦍 Khỉ Đột Barbie",     weapon: "banana",  bg: "#cbd5e1", body: "#475569", belly: "#64748b", face: "#334155", head: { fx: 6,  fy: -96, fw: 24, cx: -1, cy: -76 } },
     { id: "valiente",  name: "Valiente",  full: "🐮 Bò Tót Valiente",    weapon: "gold",    bg: "#fed7aa", body: "#c27849", belly: "#f5d0a9", horn: "#fef3c7", collar: "#dc2626", bell: "#facc15", head: { fx: 11, fy: -92, fw: 28, cx: 1,  cy: -66 } },
-    { id: "sahur",     name: "Sahur",     full: "🪵 Tung Tung Sahur",    weapon: "bat",     bg: "#f3cf98", body: "#c67d41", belly: "#e3a56a", head: { fx: 4,  fy: -98, fw: 24, cx: 0,  cy: -72 } },
+    { id: "sahur",     name: "Sahur",     full: "🪵 Tung Tung Sahur",    weapon: "bat",     bg: "#f3cf98", body: "#c67d41", belly: "#e3a56a", head: { fx: 3,  fy: -98, fw: 16, cx: 0,  cy: -74 } },
   ];
 
   const WEAPONS = [
@@ -119,7 +119,7 @@
   const BG_IMG = new Image();
   BG_IMG.src = "static/nemda/bg_schoolyard.jpg";
 
-  const SPRITE_VER = "v20";
+  const SPRITE_VER = "v21";
   const ANIMAL_SPRITES = {};
   for (const a of ANIMALS) {
     const img = new Image();
