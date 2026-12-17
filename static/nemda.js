@@ -80,15 +80,19 @@
     { id: "underbite", name: "Underbite", full: "🦖 Khủng Long Underbite", weapon: "rock",  bg: "#d9f99d", body: "#84cc16", belly: "#ecfccb", ear: "#4d7c0f", spikes: "#65a30d", head: { fx: 11, fy: -93, fw: 20, cx: 5,  cy: -72 } },
     { id: "coco",      name: "Coco",      full: "🐊 Cá Sấu Coco",        weapon: "gold",    bg: "#bbf7d0", body: "#65a30d", belly: "#d9f99d", ear: "#3f6212", shades: true, chain: true, head: { fx: 11, fy: -92, fw: 18, cx: 4,  cy: -66 } },
     { id: "carrot",    name: "Carrot",    full: "🐰 Thỏ Carrot",         weapon: "carrot",  bg: "#f1f5f9", body: "#f8fafc", belly: "#ffffff", ear: "#fda4af", cheek: "#fb7185", head: { fx: 6,  fy: -81, fw: 22, cx: 0,  cy: -63 } },
-    { id: "harry",     name: "Harry",     full: "🦆 Vịt Harry",          weapon: "ball",    bg: "#e0f2fe", body: "#f8fafc", belly: "#ffffff", beak: "#fb923c", head: { fx: 8,  fy: -94, fw: 24, cx: -2, cy: -70 } },
+    { id: "harry",     name: "Harry",     full: "🦆 Vịt Harry",          weapon: "duck",    bg: "#e0f2fe", body: "#f8fafc", belly: "#ffffff", beak: "#fb923c", head: { fx: 8,  fy: -94, fw: 24, cx: -2, cy: -70 } },
     { id: "bacon",     name: "Bacon",     full: "🐷 Heo Punk Bacon",     weapon: "pan",     bg: "#fecdd3", body: "#fda4af", belly: "#ffe4e6", mohawk: "#e11d48", bandana: "#1e293b", head: { fx: 8,  fy: -89, fw: 26, cx: -1, cy: -63 } },
-    { id: "barbie",    name: "Barbie",    full: "🦍 Khỉ Đột Barbie",     weapon: "diamond", bg: "#cbd5e1", body: "#475569", belly: "#64748b", face: "#334155", head: { fx: 6,  fy: -96, fw: 24, cx: -1, cy: -76 } },
+    { id: "barbie",    name: "Barbie",    full: "🦍 Khỉ Đột Barbie",     weapon: "banana",  bg: "#cbd5e1", body: "#475569", belly: "#64748b", face: "#334155", head: { fx: 6,  fy: -96, fw: 24, cx: -1, cy: -76 } },
     { id: "valiente",  name: "Valiente",  full: "🐮 Bò Tót Valiente",    weapon: "gold",    bg: "#fed7aa", body: "#c27849", belly: "#f5d0a9", horn: "#fef3c7", collar: "#dc2626", bell: "#facc15", head: { fx: 11, fy: -92, fw: 28, cx: 1,  cy: -66 } },
+    { id: "sahur",     name: "Sahur",     full: "🪵 Tung Tung Sahur",    weapon: "bat",     bg: "#f3cf98", body: "#c67d41", belly: "#e3a56a", head: { fx: 4,  fy: -98, fw: 24, cx: 0,  cy: -72 } },
   ];
 
   const WEAPONS = [
     { id: "pan",     icon: "🍳", name: "Chảo Gang",  sfx: "pan" },
     { id: "bone",    icon: "🦴", name: "Xương",      sfx: "hit" },
+    { id: "duck",    icon: "🐤", name: "Vịt Cao Su", sfx: "duck" },
+    { id: "banana",  icon: "🍌", name: "Trái Chuối", sfx: "banana" },
+    { id: "bat",     icon: "🏏", name: "Gậy Sahur",  sfx: "bat" },
     { id: "ball",    icon: "⚽", name: "Bóng Đá",    sfx: "ball" },
     { id: "gold",    icon: "🪙", name: "Thỏi Vàng",  sfx: "bling" },
     { id: "diamond", icon: "💎", name: "Kim Cương",  sfx: "crystal" },
@@ -115,7 +119,7 @@
   const BG_IMG = new Image();
   BG_IMG.src = "static/nemda/bg_schoolyard.jpg";
 
-  const SPRITE_VER = "v18";
+  const SPRITE_VER = "v20";
   const ANIMAL_SPRITES = {};
   for (const a of ANIMALS) {
     const img = new Image();
@@ -123,9 +127,9 @@
     ANIMAL_SPRITES[a.id] = img;
   }
 
-  // Preloaded 3D Studio Weapon Sprites (Pan, Bone, Ball, Gold, Diamond, Fish, Carrot, Rock, Bomb)
+  // Preloaded 3D Studio Weapon Sprites
   const WEAPON_SPRITES = {};
-  const WEAPON_IDS_ALL = ["pan", "bone", "ball", "gold", "diamond", "fish", "carrot", "rock", "bomb"];
+  const WEAPON_IDS_ALL = ["pan", "bone", "duck", "banana", "bat", "ball", "gold", "diamond", "fish", "carrot", "rock", "bomb"];
   for (const wid of WEAPON_IDS_ALL) {
     const img = new Image();
     img.src = `static/nemda/weapons/${wid}.png?${SPRITE_VER}`;
@@ -401,6 +405,23 @@
           // Crisp crystalline diamond shatter + chime
           playSample(ctx, "crystal", 0.85, 1.05);
           playSample(ctx, "ring", 0.32, 1.25, 0.025);
+          break;
+        case "duck":
+          // Squeaky rubber ducky QUACK!! (two playful harmonic chirps + soft pop)
+          playSample(ctx, "pop", 0.55, 1.35);
+          playTone(ctx, 820, 0, 0.11, "triangle", 0.28, 1280);
+          playTone(ctx, 1180, 0.09, 0.13, "triangle", 0.24, 680);
+          break;
+        case "banana":
+          // Cartoon slippery banana splat + playful pitch slide!
+          playSample(ctx, "pop", 0.65, 0.92);
+          playTone(ctx, 640, 0, 0.16, "sine", 0.24, 210);
+          break;
+        case "bat":
+          // Iconic hollow wooden TUNG TUNG BONK!!
+          playSample(ctx, "hit", 0.82, 0.92);
+          playTone(ctx, 290, 0, 0.11, "triangle", 0.34, 220);
+          playTone(ctx, 360, 0.075, 0.12, "triangle", 0.30, 260);
           break;
         case "fence":
           // Authentic brick/masonry impact crunch (no harsh square buzz!)
@@ -2143,7 +2164,7 @@
       btn.innerHTML = `<img class="nd-weapon-thumb" src="${getWeaponSpriteUrl(w.id)}" alt="${w.name}"><span>${w.name}</span>`;
       btn.addEventListener("click", () => {
         selectedWeapon = w.id;
-        playSfx(w.sfx === "pan" || w.sfx === "bling" || w.sfx === "crystal" ? w.sfx : "click");
+        playSfx(["pan", "bling", "crystal", "duck", "banana", "bat"].includes(w.sfx) ? w.sfx : "click");
         syncLobbySelectors();
       });
       weaponStrip.appendChild(btn);
@@ -3222,7 +3243,12 @@
         impulseFighterHit(tgt, impactDir, h.hit_kind === "head", proj.skill === "bomb");
         const weaponTag = out.high_angle
           ? "SIÊU CAO!"
-          : proj.weapon === "pan" ? "BOONG!!" : proj.weapon === "diamond" ? "CHÓI LÓA!" : proj.weapon === "gold" ? "KENG!!" : "BỘP!";
+          : proj.weapon === "pan" ? "BOONG!!"
+          : proj.weapon === "duck" ? "QUẠC!!"
+          : proj.weapon === "banana" ? "TRƯỢT VỎ!!"
+          : proj.weapon === "bat" ? "TUNG TUNG!!"
+          : proj.weapon === "diamond" ? "CHÓI LÓA!"
+          : proj.weapon === "gold" ? "KENG!!" : "BỘP!";
         if (h.hit_kind === "head") {
           anyHead = true;
           tgt.mood = "ko";
