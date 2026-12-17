@@ -6,12 +6,13 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Ném Đá">
+    <meta name="apple-mobile-web-app-title" content="Ném Đá Giấu Tay">
     <meta name="theme-color" content="#1e293b">
-    <title>Ghét Nhau Ném Đá — Party Animals × Gunny Online</title>
-    <link rel="manifest" href="static/manifest.json">
-    <link rel="apple-touch-icon" href="static/nemda/portraits/nemo.png">
-    <link rel="icon" href="static/favicon.ico">
+    <title>Ném Đá Giấu Tay — Đấu 1v1 &amp; 2v2 Online</title>
+    <link rel="manifest" href="static/manifest.json?v={{ asset_version }}">
+    <link rel="apple-touch-icon" href="static/apple-touch-icon.png?v={{ asset_version }}">
+    <link rel="icon" type="image/png" href="static/icon-512.png?v={{ asset_version }}">
+    <link rel="icon" href="static/favicon.ico?v={{ asset_version }}">
     <link rel="stylesheet" href="static/nemda.css?v={{ asset_version }}">
     <script defer src="static/nemda_mesh.js?v={{ asset_version }}"></script>
     <script defer src="static/nemda.js?v={{ asset_version }}"></script>
@@ -30,10 +31,12 @@
         <!-- Top Floating Brand & Navigation Bar -->
         <header class="nd-lobby-header">
           <div class="nd-brand">
-            <div class="nd-logo" aria-hidden="true">🐾</div>
+            <div class="nd-logo" aria-hidden="true">
+              <img class="nd-logo-img" src="static/icon-512.png?v={{ asset_version }}" alt="Ném Đá Giấu Tay">
+            </div>
             <div>
-              <h1>GHÉT NHAU NÉM ĐÁ</h1>
-              <p class="nd-subtitle">PARTY ANIMALS × GUNNY ORIGIN · 1v1 &amp; 2v2 ONLINE</p>
+              <h1>NÉM ĐÁ GIẤU TAY</h1>
+              <p class="nd-subtitle">BẮN GÓC CANH GIÓ · ĐẤU 1v1 &amp; 2v2 ONLINE</p>
             </div>
           </div>
           <div class="nd-header-actions">
@@ -64,7 +67,7 @@
             <!-- 1. Party Animals Character Ribbon + Weapon Selector -->
             <div class="nd-party-showcase">
               <div class="nd-showcase-head">
-                <span class="nd-section-label">1. Chọn Thú Cưng Party Animals</span>
+                <span class="nd-section-label">1. Chọn Nhân Vật Thú Cưng</span>
                 <span class="nd-section-tip">18 thú 3D · 17 vũ khí</span>
               </div>
               <div id="nd-animal-strip" class="nd-animal-strip" role="radiogroup" aria-label="Chọn nhân vật thú cưng"></div>
@@ -308,7 +311,7 @@
         <!-- Center FULL-WIDTH Gunny Origin Plasma Power Bar -->
         <div class="nd-gunny-power-wrap">
           <div class="nd-power-head">
-            <span class="nd-power-hint">🎯 <strong>Giữ Chuột / Space</strong> gồng lực (Loop 0↔100%) · <strong>Click lên thanh</strong> cắm mốc Gunny</span>
+            <span class="nd-power-hint">🎯 <strong>Giữ Chuột / Space</strong> gồng lực (Loop 0↔100%) · <strong>Click lên thanh</strong> cắm mốc lực</span>
             <div class="nd-power-stats">
               <span id="nd-marker-badge" class="nd-marker-badge is-hidden">
                 Mốc: <strong id="nd-marker-pct">0%</strong>
@@ -318,11 +321,11 @@
             </div>
           </div>
 
-          <div id="nd-power-track" class="nd-power-track" title="Click nhanh để đánh dấu mốc lực kiểu Gunny · Giữ chuột trái hoặc Space để gồng lực">
+          <div id="nd-power-track" class="nd-power-track" title="Click nhanh để đánh dấu mốc lực · Giữ chuột trái hoặc Space để gồng lực">
             <div id="nd-power-fill" class="nd-power-fill"></div>
             <div class="nd-power-segments" aria-hidden="true"></div>
             <div id="nd-power-prev" class="nd-power-prev" title="Lực lượt ném trước"></div>
-            <div id="nd-power-marker" class="nd-power-marker is-hidden" title="Mốc đánh dấu Gunny">
+            <div id="nd-power-marker" class="nd-power-marker is-hidden" title="Mốc đánh dấu lực">
               <span id="nd-power-marker-lbl" class="nd-marker-tip">50%</span>
             </div>
             <div class="nd-power-ticks" aria-hidden="true">

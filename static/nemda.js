@@ -106,12 +106,12 @@
     { id: "fish",      icon: "🐟", name: "Cá Đông",     sfx: "hit" },
     { id: "carrot",    icon: "🥕", name: "Cà Rốt",      sfx: "hit" },
     { id: "rock",      icon: "🪨", name: "Đá Cổ Điển",  sfx: "hit" },
-    { id: "freshfish", icon: "🐠", name: "Cá Tươi",     sfx: "hit" },
-    { id: "meat",      icon: "🍖", name: "Cục Thịt",    sfx: "hit" },
-    { id: "rainbow",   icon: "🌈", name: "Cầu Vồng",    sfx: "crystal" },
-    { id: "letter",    icon: "✉️", name: "Lá Thư",      sfx: "hit" },
-    { id: "bamboo",    icon: "🎋", name: "Cây Trúc",    sfx: "bat" },
-    { id: "sharkfin",  icon: "🦈", name: "Vi Cá Mập",   sfx: "pan" },
+    { id: "freshfish", icon: "🐠", name: "Cá Tươi",     sfx: "fishslap" },
+    { id: "meat",      icon: "🍖", name: "Cục Thịt",    sfx: "meat" },
+    { id: "rainbow",   icon: "🌈", name: "Cầu Vồng",    sfx: "rainbow" },
+    { id: "letter",    icon: "✉️", name: "Lá Thư",      sfx: "letter" },
+    { id: "bamboo",    icon: "🎋", name: "Cây Trúc",    sfx: "bamboo" },
+    { id: "sharkfin",  icon: "🦈", name: "Vi Cá Mập",   sfx: "sharkfin" },
   ];
 
   const OUTFITS = [
@@ -424,14 +424,58 @@
           playTone(ctx, 175, 0, 0.14, "sine", 0.24, 340);
           break;
         case "bling":
-          // Crisp metallic gold clink + shimmering harmonic
-          playSample(ctx, "gold", 0.82, 1.18);
+          // Crisp metallic gold clink + shimmering harmonic (with iOS Web Audio fallback!)
+          if (!playSample(ctx, "gold", 0.82, 1.18)) {
+            playTone(ctx, 1760, 0, 0.16, "sine", 0.24, 2349);
+            playTone(ctx, 2637, 0.045, 0.22, "sine", 0.20);
+          }
           playSample(ctx, "crit", 0.34, 1.35, 0.03);
           break;
         case "crystal":
-          // Crisp crystalline diamond shatter + chime
-          playSample(ctx, "crystal", 0.85, 1.05);
+          // Crisp crystalline diamond shatter + chime (with iOS fallback)
+          if (!playSample(ctx, "crystal", 0.85, 1.05)) {
+            [1568, 2093, 2637, 3136].forEach((f, i) => playTone(ctx, f, i * 0.025, 0.18, "sine", 0.16));
+          }
           playSample(ctx, "ring", 0.32, 1.25, 0.025);
+          break;
+        case "fishslap":
+          // Comical wet fish slap ("TÁT CÁ!") + splash droplets!
+          playSample(ctx, "pop", 0.62, 0.95);
+          playNoise(ctx, 0, 0.13, "bandpass", 1500, 420, 1.4, 0.34);
+          playTone(ctx, 360, 0, 0.09, "triangle", 0.26, 130);
+          playTone(ctx, 680, 0.05, 0.09, "sine", 0.16, 1180);
+          break;
+        case "meat":
+          // Juicy plump meaty thud + cartoon bounce!
+          playSample(ctx, "hit", 0.72, 0.88);
+          playTone(ctx, 195, 0, 0.14, "sine", 0.34, 62);
+          playNoise(ctx, 0.01, 0.08, "lowpass", 720, 240, 1.0, 0.22);
+          break;
+        case "rainbow":
+          // Shimmering magical 6-note rainbow harp sparkle!
+          [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
+            playTone(ctx, f, i * 0.032, 0.24, "sine", 0.15);
+          });
+          playSample(ctx, "ring", 0.35, 1.18, 0.04);
+          break;
+        case "letter":
+          // Crisp parchment paper flutter + cute wax seal pop!
+          playNoise(ctx, 0, 0.11, "bandpass", 2400, 1100, 1.6, 0.24);
+          if (!playSample(ctx, "pop", 0.58, 1.28, 0.03)) {
+            playTone(ctx, 620, 0.03, 0.08, "sine", 0.22, 1240);
+          }
+          break;
+        case "bamboo":
+          // Crisp hollow green bamboo woody double-clack!
+          playTone(ctx, 510, 0, 0.08, "triangle", 0.32, 340);
+          playTone(ctx, 640, 0.055, 0.09, "triangle", 0.28, 420);
+          playNoise(ctx, 0, 0.04, "bandpass", 1800, 900, 2.0, 0.16);
+          break;
+        case "sharkfin":
+          // Sharp ocean water slice whoosh + splash!
+          playNoise(ctx, 0, 0.18, "bandpass", 2600, 620, 1.2, 0.34);
+          playTone(ctx, 980, 0, 0.11, "triangle", 0.20, 320);
+          playNoise(ctx, 0.06, 0.14, "lowpass", 1200, 350, 0.9, 0.22);
           break;
         case "duck":
           // Squeaky rubber ducky QUACK!! (two playful harmonic chirps + soft pop)
@@ -465,22 +509,34 @@
           playTone(ctx, 140, 0, 0.12, "sine", 0.24, 44);
           break;
         case "dizzy":
-          playSample(ctx, "dizzy", 0.58, 1.08);
+          if (!playSample(ctx, "dizzy", 0.58, 1.08)) {
+            playTone(ctx, 740, 0, 0.16, "sine", 0.16, 520);
+            playTone(ctx, 540, 0.12, 0.18, "sine", 0.14, 780);
+          }
           break;
         case "headshot":
-          // Heavy headshot crit impact + crisp Gunny crit chime!
-          playSample(ctx, "headshot", 0.94, 0.94);
-          playSample(ctx, "crit", 0.72, 1.06, 0.05);
+          // Heavy headshot crit impact + crisp crit chime (with full iOS fallback!)
+          if (!playSample(ctx, "headshot", 0.94, 0.94)) {
+            playNoise(ctx, 0, 0.12, "bandpass", 1400, 380, 1.1, 0.34);
+          }
+          if (!playSample(ctx, "crit", 0.72, 1.06, 0.05)) {
+            playTone(ctx, 987.77, 0.04, 0.14, "triangle", 0.22);
+            playTone(ctx, 1479.98, 0.09, 0.22, "sine", 0.22);
+          }
           playTone(ctx, 115, 0, 0.20, "sine", 0.36, 34);
           break;
         case "laugh_0":
-          playSample(ctx, "laugh_0", 0.62, 1.0);
+          if (!playSample(ctx, "laugh_0", 0.62, 1.0)) {
+            [520, 620, 560].forEach((f, i) => playTone(ctx, f, i * 0.08, 0.07, "triangle", 0.14, f * 1.15));
+          }
           break;
         case "laugh_1":
-          playSample(ctx, "laugh_1", 0.62, 1.04);
+          if (!playSample(ctx, "laugh_1", 0.62, 1.04)) {
+            [640, 740, 680].forEach((f, i) => playTone(ctx, f, i * 0.08, 0.07, "triangle", 0.14, f * 1.12));
+          }
           break;
         case "bomb":
-          // Cinematic layered Gunny bomb boom: masonry blast + deep warm sub-bass + filtered air shock!
+          // Cinematic layered bomb boom: masonry blast + deep warm sub-bass + filtered air shock!
           playSample(ctx, "bomb_crunch", 0.92, 0.76);
           playSample(ctx, "ground", 0.75, 0.70, 0.02);
           playTone(ctx, 98, 0, 0.42, "sine", 0.48, 26);
@@ -492,10 +548,14 @@
           }
           break;
         case "taunt":
-          playSample(ctx, "click", 0.55, 1.25);
+          if (!playSample(ctx, "click", 0.55, 1.25)) {
+            playTone(ctx, 680, 0, 0.07, "triangle", 0.16, 980);
+          }
           break;
         case "win":
-          playSample(ctx, "win", 0.85, 1.0);
+          if (!playSample(ctx, "win", 0.85, 1.0)) {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(ctx, f, i * 0.09, 0.28, "triangle", 0.22));
+          }
           playSample(ctx, "marker", 0.55, 1.1, 0.16);
           break;
         default:
@@ -2122,7 +2182,7 @@
       btn.innerHTML = `<img class="nd-weapon-thumb" src="${getWeaponSpriteUrl(w.id)}" alt="${w.name}"><span>${w.name}</span>`;
       btn.addEventListener("click", () => {
         selectedWeapon = w.id;
-        playSfx(["pan", "bling", "crystal", "duck", "banana", "bat"].includes(w.sfx) ? w.sfx : "click");
+        playSfx(w.sfx && w.sfx !== "hit" ? w.sfx : "click");
         syncLobbySelectors();
       });
       weaponStrip.appendChild(btn);
@@ -3245,7 +3305,7 @@
       if (skill === "double") spawnSkillBanner("⚡ KÍCH HOẠT: ×2 NÉM ĐÔI!!", "#38bdf8", "#0c4a6e");
       else if (skill === "heavy") spawnSkillBanner("🔥 KÍCH HOẠT: CỠ ĐẠI SIÊU NẶNG!!", "#fb923c", "#7c2d12");
       else if (skill === "bomb") spawnSkillBanner("💣 KÍCH HOẠT: BOM NỔ XUYÊN TƯỜNG!!", "#f87171", "#7f1d1d");
-      else if (angle >= 74.5) spawnSkillBanner("☄️ SIÊU CAO GUNNY (+20% DMG)!!", "#fef08a", "#9a3412");
+      else if (angle >= 74.5) spawnSkillBanner("☄️ SIÊU CAO (+20% DMG)!!", "#fef08a", "#9a3412");
     }
 
     const dir = team === 0 ? 1 : -1;

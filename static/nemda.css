@@ -141,16 +141,22 @@ body {
 }
 
 .nd-logo {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   border-radius: 14px;
-  background: linear-gradient(155deg, #fde047 0%, #f97316 100%);
-  border: 2.5px solid #fffbeb;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.55rem;
-  box-shadow: 0 5px 0 #9a3412, 0 10px 20px rgba(249, 115, 22, 0.45);
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.42);
+}
+
+.nd-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .nd-brand h1 {

@@ -1,7 +1,7 @@
 {
-  "name": "Ghét Nhau Ném Đá",
+  "name": "Ném Đá Giấu Tay",
   "short_name": "Ném Đá",
-  "description": "Party Animals × Gunny Online — 1v1 & 2v2",
+  "description": "Game bắn góc canh gió vui nhộn — 1v1 & 2v2 Online",
   "start_url": "/",
   "display": "standalone",
   "orientation": "landscape",
@@ -9,10 +9,10 @@
   "theme_color": "#1e293b",
   "icons": [
     {
-      "src": "/static/nemda/portraits/nemo.png",
+      "src": "/static/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
