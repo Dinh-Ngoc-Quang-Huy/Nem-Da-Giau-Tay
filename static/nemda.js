@@ -83,23 +83,50 @@
     { id: "harry",     name: "Harry",     full: "🦆 Vịt Harry",          weapon: "duck",    bg: "#e0f2fe", body: "#f8fafc", belly: "#ffffff", beak: "#fb923c", head: { fx: 8,  fy: -94, fw: 24, cx: -2, cy: -70 } },
     { id: "bacon",     name: "Bacon",     full: "🐷 Heo Punk Bacon",     weapon: "pan",     bg: "#fecdd3", body: "#fda4af", belly: "#ffe4e6", mohawk: "#e11d48", bandana: "#1e293b", head: { fx: 8,  fy: -89, fw: 26, cx: -1, cy: -63 } },
     { id: "barbie",    name: "Barbie",    full: "🦍 Khỉ Đột Barbie",     weapon: "banana",  bg: "#cbd5e1", body: "#475569", belly: "#64748b", face: "#334155", head: { fx: 6,  fy: -96, fw: 24, cx: -1, cy: -76 } },
-    { id: "valiente",  name: "Valiente",  full: "🐮 Bò Tót Valiente",    weapon: "gold",    bg: "#fed7aa", body: "#c27849", belly: "#f5d0a9", horn: "#fef3c7", collar: "#dc2626", bell: "#facc15", head: { fx: 11, fy: -92, fw: 28, cx: 1,  cy: -66 } },
-    { id: "sahur",     name: "Sahur",     full: "🪵 Tung Tung Sahur",    weapon: "bat",     bg: "#f3cf98", body: "#c67d41", belly: "#e3a56a", head: { fx: 3,  fy: -98, fw: 16, cx: 0,  cy: -74 } },
+    { id: "valiente",  name: "Valiente",  full: "🐮 Bò Tót Valiente",    weapon: "gold",      bg: "#fed7aa", body: "#c27849", belly: "#f5d0a9", horn: "#fef3c7", collar: "#dc2626", bell: "#facc15", head: { fx: 11, fy: -92, fw: 28, cx: 1,  cy: -66 } },
+    { id: "sahur",     name: "Sahur",     full: "🪵 Tung Tung Sahur",    weapon: "bat",       bg: "#f3cf98", body: "#c67d41", belly: "#e3a56a", head: { fx: 3,  fy: -98, fw: 16, cx: 0,  cy: -74 } },
+    { id: "otter",     name: "Otta",      full: "🦦 Rái Cá Otta",        weapon: "freshfish", bg: "#fde68a", body: "#78553a", belly: "#e7d3b7", head: { fx: 3,  fy: -92, fw: 26, cx: 0,  cy: -68 } },
+    { id: "wolf",      name: "Max",       full: "🐺 Chó Sói Max",        weapon: "meat",      bg: "#cbd5e1", body: "#64748b", belly: "#f8fafc", head: { fx: 7,  fy: -90, fw: 26, cx: 0,  cy: -67 } },
+    { id: "unicorn",   name: "Uni",       full: "🦄 Kỳ Lân Uni",         weapon: "rainbow",   bg: "#fbcfe8", body: "#f8fafc", belly: "#ffffff", head: { fx: 5,  fy: -94, fw: 24, cx: 1,  cy: -68 } },
+    { id: "owl",       name: "Snowy",     full: "🦉 Cú Mèo Snowy",       weapon: "letter",    bg: "#e0f2fe", body: "#f1f5f9", belly: "#ffffff", head: { fx: 6,  fy: -90, fw: 28, cx: 1,  cy: -68 } },
+    { id: "redpanda",  name: "Red",       full: "🦊 Gấu Cam Red",        weapon: "bamboo",    bg: "#fed7aa", body: "#ea580c", belly: "#fb923c", head: { fx: 5,  fy: -90, fw: 26, cx: 1,  cy: -67 } },
+    { id: "panda",     name: "Bob",       full: "🐼 Gấu Trúc Bob",       weapon: "bamboo",    bg: "#e2e8f0", body: "#1e293b", belly: "#ffffff", head: { fx: 5,  fy: -92, fw: 28, cx: 1,  cy: -68 } },
+    { id: "shark",     name: "Bruce",     full: "🦈 Cá Mập Bruce",       weapon: "sharkfin",  bg: "#bae6fd", body: "#64748b", belly: "#f8fafc", head: { fx: 6,  fy: -94, fw: 24, cx: 2,  cy: -70 } },
   ];
 
   const WEAPONS = [
-    { id: "pan",     icon: "🍳", name: "Chảo Gang",  sfx: "pan" },
-    { id: "bone",    icon: "🦴", name: "Xương",      sfx: "hit" },
-    { id: "duck",    icon: "🐤", name: "Vịt Cao Su", sfx: "duck" },
-    { id: "banana",  icon: "🍌", name: "Trái Chuối", sfx: "banana" },
-    { id: "bat",     icon: "🏏", name: "Gậy Sahur",  sfx: "bat" },
-    { id: "ball",    icon: "⚽", name: "Bóng Đá",    sfx: "ball" },
-    { id: "gold",    icon: "🪙", name: "Thỏi Vàng",  sfx: "bling" },
-    { id: "diamond", icon: "💎", name: "Kim Cương",  sfx: "crystal" },
-    { id: "fish",    icon: "🐟", name: "Cá Đông",    sfx: "hit" },
-    { id: "carrot",  icon: "🥕", name: "Cà Rốt",     sfx: "hit" },
-    { id: "rock",    icon: "🪨", name: "Đá Cổ Điển", sfx: "hit" },
+    { id: "pan",       icon: "🍳", name: "Chảo Gang",   sfx: "pan" },
+    { id: "bone",      icon: "🦴", name: "Xương",       sfx: "hit" },
+    { id: "duck",      icon: "🐤", name: "Vịt Cao Su",  sfx: "duck" },
+    { id: "banana",    icon: "🍌", name: "Trái Chuối",  sfx: "banana" },
+    { id: "bat",       icon: "🏏", name: "Gậy Sahur",   sfx: "bat" },
+    { id: "ball",      icon: "⚽", name: "Bóng Đá",     sfx: "ball" },
+    { id: "gold",      icon: "🪙", name: "Thỏi Vàng",   sfx: "bling" },
+    { id: "diamond",   icon: "💎", name: "Kim Cương",   sfx: "crystal" },
+    { id: "fish",      icon: "🐟", name: "Cá Đông",     sfx: "hit" },
+    { id: "carrot",    icon: "🥕", name: "Cà Rốt",      sfx: "hit" },
+    { id: "rock",      icon: "🪨", name: "Đá Cổ Điển",  sfx: "hit" },
+    { id: "freshfish", icon: "🐠", name: "Cá Tươi",     sfx: "hit" },
+    { id: "meat",      icon: "🍖", name: "Cục Thịt",    sfx: "hit" },
+    { id: "rainbow",   icon: "🌈", name: "Cầu Vồng",    sfx: "crystal" },
+    { id: "letter",    icon: "✉️", name: "Lá Thư",      sfx: "hit" },
+    { id: "bamboo",    icon: "🎋", name: "Cây Trúc",    sfx: "bat" },
+    { id: "sharkfin",  icon: "🦈", name: "Vi Cá Mập",   sfx: "pan" },
   ];
+
+  const OUTFITS = [
+    { id: "default", icon: "👗", name: "Mặc định" },
+    { id: "crown",   icon: "👑", name: "Vương Miện" },
+    { id: "cowboy",  icon: "🤠", name: "Cao Bồi" },
+    { id: "wuxia",   icon: "🥋", name: "Hiệp Khách" },
+    { id: "melon",   icon: "🍉", name: "Mũ Dưa Hấu" },
+    { id: "cool",    icon: "🕶️", name: "Ngầu Lòi" },
+    { id: "bowtie",  icon: "🎀", name: "Quý Tộc" },
+  ];
+
+  function getOutfit(id) {
+    return OUTFITS.find((o) => o.id === id) || OUTFITS[0];
+  }
 
   function getAnimal(id) {
     return ANIMALS.find((a) => a.id === id) || ANIMALS[0];
@@ -483,9 +510,241 @@
   // ---------------------------------------------------------------------------
   const portraitCache = {};
 
-  function drawAnimalOutfit(ctx, outfit, _a) {
-    // Extensible outfit/accessory layer — ready for hats, capes, armor skins later!
+  function drawAnimalOutfit(ctx, outfit, a, time) {
     if (!outfit || outfit === "default") return;
+    const hd = (a && a.head) || { fx: 6, fy: -90, fw: 26, cx: 0, cy: -68 };
+    const hx = hd.fx || 0;
+    const hy = hd.fy || -90;
+    const hw = (hd.fw || 26) / 2;
+    const t = time || 0;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15, 23, 42, 0.35)";
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 2;
+
+    if (outfit === "crown") {
+      // Golden Party Animals winner crown perched atop head!
+      const cy = hy - 5;
+      const g = ctx.createLinearGradient(hx, cy - 16, hx, cy + 4);
+      g.addColorStop(0, "#fef08a");
+      g.addColorStop(0.5, "#f59e0b");
+      g.addColorStop(1, "#b45309");
+      ctx.fillStyle = g;
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(hx - 14, cy + 3);
+      ctx.lineTo(hx - 17, cy - 12);
+      ctx.lineTo(hx - 7, cy - 5);
+      ctx.lineTo(hx, cy - 16);
+      ctx.lineTo(hx + 7, cy - 5);
+      ctx.lineTo(hx + 17, cy - 12);
+      ctx.lineTo(hx + 14, cy + 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.arc(hx, cy - 2, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath(); ctx.arc(hx - 8, cy - 1.5, 2.0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(hx + 8, cy - 1.5, 2.0, 0, Math.PI * 2); ctx.fill();
+    } else if (outfit === "cowboy") {
+      // Iconic Cowboy Hat + Red Bandana + Star Belt
+      const cy = hy - 2;
+      const brimG = ctx.createLinearGradient(hx, cy - 4, hx, cy + 6);
+      brimG.addColorStop(0, "#92400e");
+      brimG.addColorStop(1, "#451a03");
+      ctx.fillStyle = brimG;
+      ctx.beginPath();
+      ctx.ellipse(hx, cy + 1, hw + 13, 6.2, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+      const crG = ctx.createLinearGradient(hx, cy - 17, hx, cy + 1);
+      crG.addColorStop(0, "#b45309");
+      crG.addColorStop(1, "#78350f");
+      ctx.fillStyle = crG;
+      ctx.beginPath();
+      ctx.moveTo(hx - 14, cy + 1);
+      ctx.quadraticCurveTo(hx - 12, cy - 16, hx - 4, cy - 14);
+      ctx.quadraticCurveTo(hx, cy - 11, hx + 4, cy - 14);
+      ctx.quadraticCurveTo(hx + 12, cy - 16, hx + 14, cy + 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(hx + 2, cy - 6, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#dc2626";
+      ctx.strokeStyle = "#7f1d1d";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(hx - 18, -54);
+      ctx.quadraticCurveTo(hx, -49, hx + 18, -54);
+      ctx.lineTo(hx + 6, -38);
+      ctx.lineTo(hx - 10, -45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#78350f";
+      ctx.beginPath();
+      ctx.roundRect(hx - 21, -22, 42, 7.5, 3);
+      ctx.fill();
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.roundRect(hx - 2, -23.5, 11, 10.5, 2.5);
+      ctx.fill();
+    } else if (outfit === "wuxia") {
+      // Wuxia Conical Bamboo Hat + Red Flowing Scarf + Martial Belt
+      const cy = hy + 1;
+      const hatG = ctx.createLinearGradient(hx, cy - 18, hx, cy + 4);
+      hatG.addColorStop(0, "#fef3c7");
+      hatG.addColorStop(0.55, "#d97706");
+      hatG.addColorStop(1, "#92400e");
+      ctx.fillStyle = hatG;
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(hx - hw - 17, cy + 3);
+      ctx.quadraticCurveTo(hx, cy - 22, hx + hw + 17, cy + 3);
+      ctx.quadraticCurveTo(hx, cy + 8, hx - hw - 17, cy + 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(120, 53, 15, 0.45)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(hx - hw - 6, cy - 2);
+      ctx.quadraticCurveTo(hx, cy + 3, hx + hw + 6, cy - 2);
+      ctx.stroke();
+      const wave = Math.sin(t * 6.0) * 3.5;
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(hx - 18, -53);
+      ctx.quadraticCurveTo(hx - 30, -56 + wave * 0.5, hx - 39, -46 + wave);
+      ctx.lineTo(hx - 35, -39 + wave);
+      ctx.quadraticCurveTo(hx - 26, -47 + wave * 0.5, hx - 16, -47);
+      ctx.closePath();
+      ctx.fill();
+      const scG = ctx.createLinearGradient(hx - 20, -56, hx + 20, -45);
+      scG.addColorStop(0, "#b91c1c");
+      scG.addColorStop(0.5, "#ef4444");
+      scG.addColorStop(1, "#b91c1c");
+      ctx.fillStyle = scG;
+      ctx.beginPath();
+      ctx.roundRect(hx - 20, -55, 40, 10, 5);
+      ctx.fill();
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.roundRect(hx - 21, -24, 42, 7.5, 3);
+      ctx.fill();
+      ctx.fillStyle = "#34d399";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(hx + 2, -20.2, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (outfit === "melon") {
+      // Green Watermelon Helmet!
+      const cy = hy + 5;
+      const r = hw + 6;
+      const mG = ctx.createRadialGradient(hx - 4, cy - 10, 2, hx, cy - 4, r + 4);
+      mG.addColorStop(0, "#4ade80");
+      mG.addColorStop(0.6, "#16a34a");
+      mG.addColorStop(1, "#14532d");
+      ctx.fillStyle = mG;
+      ctx.strokeStyle = "#14532d";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(hx, cy, r, Math.PI, 0, false);
+      ctx.quadraticCurveTo(hx, cy + 5, hx - r, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(20, 83, 45, 0.55)";
+      ctx.lineWidth = 2.2;
+      for (const sx of [-0.55, 0, 0.55]) {
+        ctx.beginPath();
+        ctx.moveTo(hx, cy - r + 1);
+        ctx.quadraticCurveTo(hx + sx * r * 1.1, cy - r * 0.45, hx + sx * r, cy + 1);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#15803d";
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(hx, cy - r);
+      ctx.quadraticCurveTo(hx + 3, cy - r - 6, hx + 7, cy - r - 4);
+      ctx.stroke();
+    } else if (outfit === "cool") {
+      // Cool Aviator Sunglasses + Gold Chain!
+      const sy = (hd.cy || -68) - 5;
+      const sx = hx + 3;
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(sx - 15, sy - 5, 13, 9.5, 4);
+      ctx.roundRect(sx + 2, sy - 5, 13, 9.5, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(sx - 2, sy - 2);
+      ctx.lineTo(sx + 2, sy - 2);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(sx - 12, sy - 3); ctx.lineTo(sx - 8, sy + 2);
+      ctx.moveTo(sx + 5, sy - 3);  ctx.lineTo(sx + 9, sy + 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(hx + 1, -55, 14, 0.25, Math.PI - 0.25);
+      ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(hx + 1, -40, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (outfit === "bowtie") {
+      // Mini Top Hat + Purple Bowtie!
+      const cy = hy - 2;
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.ellipse(hx, cy, hw + 5, 4.2, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(hx - 11, cy - 17, 22, 17, 3);
+      ctx.fill();
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(hx - 11, cy - 5, 22, 3.5);
+      const by = -51;
+      ctx.fillStyle = "#7c3aed";
+      ctx.strokeStyle = "#4c1d95";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(hx + 1, by);
+      ctx.lineTo(hx - 10, by - 5.5);
+      ctx.lineTo(hx - 10, by + 5.5);
+      ctx.closePath();
+      ctx.moveTo(hx + 1, by);
+      ctx.lineTo(hx + 12, by - 5.5);
+      ctx.lineTo(hx + 12, by + 5.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#a78bfa";
+      ctx.beginPath();
+      ctx.arc(hx + 1, by, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
   }
 
   function drawAnimalHead(ctx, a, mood, injured, time) {
@@ -1395,10 +1654,9 @@
       ctx.fill();
     }
 
-    // Extensible outfit hook
+    // 5c. 3D-shaded Skin / Outfit layer (hats, scarves, sunglasses, belts!)
     ctx.save();
-    ctx.translate(0, -84);
-    drawAnimalOutfit(ctx, fighter.outfit, a);
+    drawAnimalOutfit(ctx, fighter.outfit, a, time);
     ctx.restore();
 
     // 6. Real Paw-Held 1-Hand Weapon + Overhand Throw Swoosh!
@@ -1966,6 +2224,7 @@
   // ---------------------------------------------------------------------------
   let selectedAnimal = "nemo";
   let selectedWeapon = "bone";
+  let selectedOutfit = "default";
   let selectedTeamSize = 1; // 1 = 1v1, 2 = 2v2
   let selectedMode = "ai";  // "ai" | "local" | "lan"
   let selectedDiff = "normal";
@@ -2101,6 +2360,23 @@
       });
       weaponStrip.appendChild(btn);
     }
+    const outfitStrip = $("nd-outfit-strip");
+    if (outfitStrip) {
+      outfitStrip.innerHTML = "";
+      for (const o of OUTFITS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nd-outfit-btn" + (o.id === selectedOutfit ? " is-active" : "");
+        btn.dataset.outfit = o.id;
+        btn.innerHTML = `<span>${o.icon}</span><span>${o.name}</span>`;
+        btn.addEventListener("click", () => {
+          selectedOutfit = o.id;
+          playSfx("click");
+          syncLobbySelectors();
+        });
+        outfitStrip.appendChild(btn);
+      }
+    }
     syncLobbySelectors();
   }
 
@@ -2111,14 +2387,22 @@
     document.querySelectorAll(".nd-weapon-btn").forEach((b) => {
       b.classList.toggle("is-active", b.dataset.weapon === selectedWeapon);
     });
+    document.querySelectorAll(".nd-outfit-btn").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.outfit === selectedOutfit);
+    });
     const a = getAnimal(selectedAnimal);
     const w = getWeapon(selectedWeapon);
-    $("nd-selected-animal-badge").textContent = `${a.full} · ${w.name} · Mặc định`;
+    const o = getOutfit(selectedOutfit);
+    $("nd-selected-animal-badge").textContent = `${a.full} · ${w.name} · ${o.icon} ${o.name}`;
     const heroTitle = $("nd-hero-title");
     if (heroTitle) heroTitle.textContent = a.full;
     const heroWpn = $("nd-hero-weapon-tag");
     if (heroWpn) {
       heroWpn.innerHTML = `<img class="nd-hero-weapon-thumb" src="${getWeaponSpriteUrl(w.id)}" alt="${w.name}">${w.name}`;
+    }
+    const heroOut = $("nd-hero-outfit-tag");
+    if (heroOut) {
+      heroOut.textContent = `${o.icon} ${o.name}`;
     }
     const heroImg = $("nd-hero-preview-img");
     if (heroImg) {
@@ -2128,6 +2412,18 @@
         heroImg.classList.remove("is-pop");
         void heroImg.offsetWidth;
         heroImg.classList.add("is-pop");
+      }
+    }
+    const heroCanvas = $("nd-hero-outfit-canvas");
+    if (heroCanvas) {
+      const hctx = heroCanvas.getContext("2d");
+      hctx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+      if (selectedOutfit && selectedOutfit !== "default") {
+        hctx.save();
+        hctx.translate(heroCanvas.width * 0.5, heroCanvas.height * 0.90);
+        hctx.scale(1.92, 1.92);
+        drawAnimalOutfit(hctx, selectedOutfit, a, 0);
+        hctx.restore();
       }
     }
   }
@@ -2541,15 +2837,18 @@
     return [primaryId, ...pool.slice(0, count - 1)];
   }
 
-  function makeFighter(slot, teamSize, name, animalId, weaponId, isBot) {
+  function makeFighter(slot, teamSize, name, animalId, weaponId, isBot, outfitId) {
     const a = getAnimal(animalId);
+    const botSkin = isBot && Math.random() < 0.65
+      ? OUTFITS[1 + Math.floor(Math.random() * (OUTFITS.length - 1))].id
+      : "default";
     return {
       slot,
       team: slot % 2,
       name,
       animal: a.id,
       weapon: weaponId || a.weapon,
-      outfit: "default",
+      outfit: outfitId || botSkin,
       x: defaultXFor(teamSize, slot),
       hp: MAX_HP,
       skills: makeTeamSkills(teamSize),
@@ -2618,7 +2917,7 @@
       const diffLbl = selectedDiff === "easy" ? "Dễ" : selectedDiff === "hard" ? "Khó" : "Thường";
       $("nd-room-badge").textContent = `🤖 ${game.teamSize}v${game.teamSize} · Máy (${diffLbl})`;
       game.fighters = [];
-      game.fighters.push(makeFighter(0, game.teamSize, p1Name, picks[0], selectedWeapon, false));
+      game.fighters.push(makeFighter(0, game.teamSize, p1Name, picks[0], selectedWeapon, false, selectedOutfit));
       game.fighters.push(makeFighter(1, game.teamSize, `${getAnimal(picks[1]).name} AI`, picks[1], null, true));
       if (game.teamSize === 2) {
         game.fighters.push(makeFighter(2, game.teamSize, `${getAnimal(picks[2]).name} Đồng đội`, picks[2], null, true));
@@ -2634,7 +2933,7 @@
       ];
       game.fighters = [];
       for (let s = 0; s < total; s++) {
-        game.fighters.push(makeFighter(s, game.teamSize, names[s], picks[s], s === 0 ? selectedWeapon : null, false));
+        game.fighters.push(makeFighter(s, game.teamSize, names[s], picks[s], s === 0 ? selectedWeapon : null, false, s === 0 ? selectedOutfit : "default"));
       }
     }
 
@@ -2736,8 +3035,8 @@
     if (!roomId) { showToast("Hãy nhập Mã phòng (vd: thu88)!"); return; }
     const url = isCreate ? `${API_BASE}/nemda/room/create` : `${API_BASE}/nemda/room/join`;
     const body = isCreate
-      ? { room_id: roomId, name, team_size: selectedTeamSize, animal: selectedAnimal, weapon: selectedWeapon, outfit: "default" }
-      : { room_id: roomId, name, animal: selectedAnimal, weapon: selectedWeapon, outfit: "default" };
+      ? { room_id: roomId, name, team_size: selectedTeamSize, animal: selectedAnimal, weapon: selectedWeapon, outfit: selectedOutfit }
+      : { room_id: roomId, name, animal: selectedAnimal, weapon: selectedWeapon, outfit: selectedOutfit };
     try {
       const res = await fetch(url, {
         method: "POST",

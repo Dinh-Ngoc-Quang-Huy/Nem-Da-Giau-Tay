@@ -285,6 +285,67 @@ body {
   min-height: 220px;
 }
 
+.nd-hero-outfit-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: -115px;
+  margin-top: -125px;
+  width: 230px;
+  height: 250px;
+  pointer-events: none;
+  z-index: 3;
+  animation: nd-hero-float 2.4s ease-in-out infinite;
+}
+
+.nd-outfit-row {
+  margin-top: 0.25rem;
+}
+
+.nd-outfit-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.34rem;
+  flex: 1;
+}
+
+.nd-outfit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+  padding: 0.25rem 0.54rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.65);
+  color: #e2e8f0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.nd-outfit-btn:hover {
+  transform: translateY(-1px);
+  border-color: #fbbf24;
+}
+
+.nd-outfit-btn.is-active {
+  border-color: #fde047;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.32), rgba(249, 115, 22, 0.28));
+  color: #fef08a;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.32);
+}
+
+@media (max-width: 960px) {
+  .nd-hero-outfit-canvas {
+    width: 114px;
+    height: 124px;
+    margin-left: -57px;
+    margin-top: -62px;
+  }
+}
+
 .nd-hero-figure {
   height: 215px;
   width: auto;

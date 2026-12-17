@@ -48,10 +48,11 @@
             <div class="nd-hero-spotlight" aria-hidden="true"></div>
             <div class="nd-hero-tags">
               <span id="nd-hero-weapon-tag" class="nd-hero-chip">🦴 Xương</span>
-              <span class="nd-hero-chip nd-hero-chip-skin">👗 Mặc định</span>
+              <span id="nd-hero-outfit-tag" class="nd-hero-chip nd-hero-chip-skin">👗 Mặc định</span>
             </div>
             <div class="nd-hero-figure-wrap">
-              <img id="nd-hero-preview-img" class="nd-hero-figure" src="static/nemda/animals/nemo.png?v18" alt="Nhân vật đã chọn">
+              <img id="nd-hero-preview-img" class="nd-hero-figure" src="static/nemda/animals/nemo.png?v19" alt="Nhân vật đã chọn">
+              <canvas id="nd-hero-outfit-canvas" class="nd-hero-outfit-canvas" width="240" height="260" aria-hidden="true"></canvas>
             </div>
             <div class="nd-hero-pedestal" aria-hidden="true"></div>
             <div class="nd-hero-caption">
@@ -66,13 +67,18 @@
             <div class="nd-party-showcase">
               <div class="nd-showcase-head">
                 <span class="nd-section-label">1. Chọn Thú Cưng Party Animals</span>
-                <span class="nd-section-tip">11 thú 3D · 11 vũ khí</span>
+                <span class="nd-section-tip">18 thú 3D · 17 vũ khí · 7 skin</span>
               </div>
               <div id="nd-animal-strip" class="nd-animal-strip" role="radiogroup" aria-label="Chọn nhân vật thú cưng"></div>
 
               <div class="nd-weapon-row">
                 <span class="nd-weapon-label">🎯 Vũ khí:</span>
                 <div id="nd-weapon-strip" class="nd-weapon-strip" role="radiogroup" aria-label="Chọn vũ khí ném"></div>
+              </div>
+
+              <div class="nd-weapon-row nd-outfit-row">
+                <span class="nd-weapon-label">🎩 Skin:</span>
+                <div id="nd-outfit-strip" class="nd-outfit-strip" role="radiogroup" aria-label="Chọn trang phục nón áo"></div>
               </div>
             </div>
 

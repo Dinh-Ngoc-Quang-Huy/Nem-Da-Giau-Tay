@@ -21,6 +21,13 @@
     barbie:    { cx: 0.56, neckV: 0.44, nearSh: [0.35, 0.49], nearEdge: 0.382, nearTip: [0.25, 0.84], farSh: [0.79, 0.52], farEdge: 0.805, farTip: [0.90, 0.81], crotchU: 0.56, hipV: 0.83 },
     valiente:  { cx: 0.62, neckV: 0.48, nearSh: [0.42, 0.52], nearEdge: 0.435, nearTip: [0.34, 0.82], farSh: [0.84, 0.54], farEdge: 0.855, farTip: [0.93, 0.80], crotchU: 0.62, hipV: 0.83 },
     sahur:     { cx: 0.53, neckV: 0.39, nearSh: [0.32, 0.43], nearEdge: 0.342, nearTip: [0.27, 0.74], farSh: [0.73, 0.44], farEdge: 0.720, farTip: [0.77, 0.73], crotchU: 0.53, hipV: 0.75 },
+    otter:     { cx: 0.52, neckV: 0.44, nearSh: [0.30, 0.48], nearEdge: 0.320, nearTip: [0.22, 0.80], farSh: [0.76, 0.48], farEdge: 0.760, farTip: [0.84, 0.78], crotchU: 0.52, hipV: 0.83 },
+    wolf:      { cx: 0.57, neckV: 0.46, nearSh: [0.38, 0.50], nearEdge: 0.395, nearTip: [0.31, 0.80], farSh: [0.76, 0.52], farEdge: 0.775, farTip: [0.84, 0.78], crotchU: 0.57, hipV: 0.82 },
+    unicorn:   { cx: 0.54, neckV: 0.46, nearSh: [0.32, 0.50], nearEdge: 0.345, nearTip: [0.22, 0.82], farSh: [0.75, 0.52], farEdge: 0.760, farTip: [0.84, 0.80], crotchU: 0.54, hipV: 0.83 },
+    owl:       { cx: 0.55, neckV: 0.44, nearSh: [0.36, 0.48], nearEdge: 0.380, nearTip: [0.27, 0.76], farSh: [0.75, 0.48], farEdge: 0.765, farTip: [0.83, 0.75], crotchU: 0.55, hipV: 0.82 },
+    redpanda:  { cx: 0.53, neckV: 0.45, nearSh: [0.32, 0.49], nearEdge: 0.345, nearTip: [0.22, 0.81], farSh: [0.76, 0.50], farEdge: 0.770, farTip: [0.86, 0.80], crotchU: 0.53, hipV: 0.83 },
+    panda:     { cx: 0.54, neckV: 0.44, nearSh: [0.31, 0.48], nearEdge: 0.340, nearTip: [0.21, 0.81], farSh: [0.76, 0.50], farEdge: 0.770, farTip: [0.85, 0.79], crotchU: 0.54, hipV: 0.83 },
+    shark:     { cx: 0.56, neckV: 0.45, nearSh: [0.38, 0.49], nearEdge: 0.398, nearTip: [0.33, 0.78], farSh: [0.74, 0.50], farEdge: 0.755, farTip: [0.81, 0.76], crotchU: 0.56, hipV: 0.82 },
   };
 
   // Offscreen WebGL viewport with generous padding so raised arms & wide leg strides never clip!

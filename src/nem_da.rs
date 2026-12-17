@@ -61,7 +61,7 @@ const HEAL_TEAM_2V2: u8 = 60;
 const BALLOON_HEAL: u8 = 50;
 const SUDDEN_DEATH_TURN: u16 = 12;
 
-const VALID_ANIMALS: [&str; 11] = [
+const VALID_ANIMALS: [&str; 18] = [
     "nemo",
     "macchiato",
     "tiagra",
@@ -73,10 +73,33 @@ const VALID_ANIMALS: [&str; 11] = [
     "barbie",
     "valiente",
     "sahur",
+    "otter",
+    "wolf",
+    "unicorn",
+    "owl",
+    "redpanda",
+    "panda",
+    "shark",
 ];
 
-const VALID_WEAPONS: [&str; 11] = [
-    "pan", "bone", "ball", "gold", "diamond", "fish", "carrot", "rock", "duck", "banana", "bat",
+const VALID_WEAPONS: [&str; 17] = [
+    "pan",
+    "bone",
+    "ball",
+    "gold",
+    "diamond",
+    "fish",
+    "carrot",
+    "rock",
+    "duck",
+    "banana",
+    "bat",
+    "freshfish",
+    "meat",
+    "rainbow",
+    "letter",
+    "bamboo",
+    "sharkfin",
 ];
 
 const BALLOON_KINDS: [&str; 5] = ["bomb", "double", "heavy", "heal", "trap"];
@@ -127,6 +150,12 @@ fn default_weapon_for_animal(animal: &str) -> &'static str {
         "harry" => "duck",
         "barbie" => "banana",
         "sahur" => "bat",
+        "otter" => "freshfish",
+        "wolf" => "meat",
+        "unicorn" => "rainbow",
+        "owl" => "letter",
+        "redpanda" | "panda" => "bamboo",
+        "shark" => "sharkfin",
         _ => "bone",
     }
 }
