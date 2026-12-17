@@ -1925,6 +1925,15 @@
   const canvas = $("nd-canvas");
   const ctx2d = canvas.getContext("2d");
 
+  // Sync true visible viewport height (fixes mobile Safari/Chrome URL-bar clipping & eliminates need to F5!)
+  function syncViewportLayout() {
+    const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    if (vh > 0) {
+      document.documentElement.style.setProperty("--app-h", `${Math.round(vh)}px`);
+    }
+    resizeCanvasHiDPI();
+  }
+
   // Native HiDPI / Retina Super-Sampled Backing Buffer (eliminates blurry 960x520 upscaling!)
   function resizeCanvasHiDPI() {
     const rect = canvas.getBoundingClientRect();
@@ -1938,9 +1947,42 @@
     ctx2d.imageSmoothingEnabled = true;
     ctx2d.imageSmoothingQuality = "high";
   }
-  resizeCanvasHiDPI();
-  window.addEventListener("resize", resizeCanvasHiDPI);
+  syncViewportLayout();
+  window.addEventListener("resize", syncViewportLayout);
+  window.addEventListener("orientationchange", () => {
+    setTimeout(syncViewportLayout, 80);
+    setTimeout(syncViewportLayout, 280);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncViewportLayout);
+  }
+  document.addEventListener("fullscreenchange", () => {
+    setTimeout(syncViewportLayout, 80);
+  });
   window.addEventListener("blur", stopChargeAudio);
+
+  // One-tap Fullscreen + Landscape orientation lock on mobile browsers
+  const btnArenaFs = $("btn-arena-fs");
+  if (btnArenaFs) {
+    btnArenaFs.addEventListener("click", async () => {
+      try {
+        const root = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          const req = root.requestFullscreen || root.webkitRequestFullscreen;
+          if (req) await req.call(root);
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock("landscape").catch(() => {});
+          }
+        } else {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (ex) await ex.call(document);
+        }
+      } catch (_) {
+        showToast("Hãy xoay ngang điện thoại để chơi toàn màn hình!");
+      }
+      setTimeout(syncViewportLayout, 120);
+    });
+  }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -2570,11 +2612,17 @@
   }
 
   function enterArena() {
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
     elLobby.classList.add("is-hidden");
     elArena.classList.remove("is-hidden");
     $("nd-waiting-overlay").classList.add("is-hidden");
     $("nd-finish-overlay").classList.add("is-hidden");
-    requestAnimationFrame(resizeCanvasHiDPI);
+    window.scrollTo(0, 0);
+    syncViewportLayout();
+    requestAnimationFrame(syncViewportLayout);
+    setTimeout(syncViewportLayout, 140);
   }
 
   function startOfflineMatch(mode) {

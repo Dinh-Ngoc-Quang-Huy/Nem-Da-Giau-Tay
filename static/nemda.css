@@ -71,13 +71,16 @@ body {
 
 .nd-lobby {
   position: relative;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: var(--app-h, 100dvh);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.9rem 1.1rem;
-  overflow: auto;
+  padding: max(0.75rem, env(safe-area-inset-top)) 1rem max(0.9rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   background: #1e3a5f;
 }
 
@@ -748,9 +751,11 @@ body {
  * ========================================================================== */
 
 .nd-arena {
-  position: relative;
-  width: 100vw;
+  position: fixed;
+  inset: 0;
+  width: 100%;
   height: 100vh;
+  height: var(--app-h, 100dvh);
   overflow: hidden;
   background: #52a9f4;
 }
@@ -1713,32 +1718,362 @@ body {
 .nd-award-player { font-size: 0.84rem; font-weight: 900; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nd-award-detail { font-size: 0.68rem; font-weight: 700; color: #cbd5e1; }
 
-/* Responsive Narrow Screens */
+/* Responsive Narrow / Tablet Screens */
 @media (max-width: 960px) {
+  .nd-lobby {
+    align-items: flex-start;
+    padding: max(0.6rem, env(safe-area-inset-top)) 0.65rem max(1rem, env(safe-area-inset-bottom));
+  }
   .nd-lobby-grid {
     grid-template-columns: 1fr;
   }
+  .nd-field input {
+    font-size: 16px; /* Prevents iOS Safari auto-zoom on input tap! */
+  }
   .nd-hero-stage {
     flex-direction: row;
-    padding: 0.65rem 1rem;
+    padding: 0.55rem 0.85rem;
   }
   .nd-hero-figure-wrap {
-    min-height: 120px;
+    min-height: 108px;
   }
   .nd-hero-figure {
-    height: 118px;
+    height: 106px;
   }
   .nd-animal-strip {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .nd-hud-top-layer {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: 0.35rem;
+    gap: 0.32rem;
   }
   .sk-lbl {
     display: none;
   }
   .nd-power-hint {
     display: none;
+  }
+}
+
+/* ============================================================================
+ * MOBILE PORTRAIT (e.g. 390x844) — Zero Canvas Squish, Zero Dock Overflow!
+ * ========================================================================== */
+@media (max-width: 680px) and (orientation: portrait) {
+  .nd-arena {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: max(6px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  .nd-hud-top-layer {
+    order: 1;
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "hub hub"
+      "left right";
+    gap: 5px;
+  }
+
+  .nd-center-hub {
+    grid-area: hub;
+    min-width: 0;
+    width: 100%;
+    padding: 5px 8px;
+    gap: 4px;
+    border-radius: 0.8rem;
+  }
+  .nd-mini-nav {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .nd-icon-btn {
+    padding: 3px 7px;
+    font-size: 0.68rem;
+  }
+  .nd-badge,
+  .nd-score-badge {
+    font-size: 0.64rem;
+    padding: 2px 6px;
+  }
+  .nd-wind-box {
+    padding: 2px 8px;
+  }
+  .nd-turn-banner {
+    padding: 3px 10px;
+    font-size: 0.7rem;
+  }
+
+  .nd-team-left { grid-area: left; }
+  .nd-team-right { grid-area: right; }
+  .nd-team-hud {
+    padding: 5px 6px;
+    gap: 4px;
+    border-radius: 0.78rem;
+  }
+  .nd-portrait-wrap {
+    width: 26px;
+    height: 26px;
+  }
+  .nd-member-row {
+    gap: 5px;
+    padding: 2px 3px;
+  }
+  .nd-member-meta {
+    font-size: 0.64rem;
+  }
+  .nd-fighter-hp-txt {
+    font-size: 0.6rem;
+  }
+  .nd-hp-bar {
+    height: 9px;
+  }
+  .nd-top-skills {
+    gap: 3px;
+    padding-top: 3px;
+  }
+  .nd-skill-chip {
+    padding: 3px 2px;
+    border-radius: 0.45rem;
+    gap: 2px;
+  }
+  .sk-ico { font-size: 0.72rem; }
+  .sk-cnt { min-width: 14px; height: 14px; font-size: 0.56rem; }
+
+  /* Preserve true 960:520 aspect ratio cleanly in the middle — ZERO vertical squishing! */
+  .nd-stage-shell {
+    order: 2;
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .nd-stage-shell::after {
+    content: "📱 Xoay ngang điện thoại hoặc bấm ⛶ để chơi toàn màn hình đã hơn!";
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #fffbeb;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-align: center;
+  }
+  .nd-stage-wrap {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 960 / 520;
+    border-radius: 0.85rem;
+    border-width: 2px;
+  }
+
+  /* Clean 2-Row Wrapped Mobile Controls Dock — 100% inside viewport! */
+  .nd-controls-dock {
+    order: 3;
+    position: relative;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 8px;
+    border-radius: 0.9rem;
+  }
+  .nd-mini-controls {
+    order: 1;
+    gap: 5px;
+    flex: 1 1 auto;
+    justify-content: flex-start;
+  }
+  .nd-move-cluster,
+  .nd-angle-cluster {
+    padding: 3px 5px;
+    gap: 4px;
+    border-radius: 0.6rem;
+  }
+  .nd-step-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
+  }
+  .nd-fuel-wrap {
+    width: 34px;
+  }
+  .nd-angle-slider {
+    display: none;
+  }
+  .nd-angle-readout {
+    min-width: 2.1rem;
+  }
+  .nd-angle-readout strong {
+    font-size: 0.78rem;
+  }
+  .nd-taunt-group {
+    order: 2;
+    gap: 4px;
+  }
+  .nd-taunt-btn {
+    width: 31px;
+    height: 31px;
+    font-size: 0.96rem;
+    border-radius: 0.55rem;
+  }
+  .nd-gunny-power-wrap {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    gap: 3px;
+  }
+  .nd-power-track {
+    height: 34px;
+  }
+  .nd-power-pct {
+    font-size: 0.9rem;
+  }
+}
+
+/* ============================================================================
+ * MOBILE LANDSCAPE (e.g. 844x390) — Full-Height Cinema Arena + Ultra-Slim HUD!
+ * ========================================================================== */
+@media (max-height: 540px) and (orientation: landscape) {
+  .nd-lobby {
+    align-items: flex-start;
+    padding: 0.45rem max(0.75rem, env(safe-area-inset-left)) 0.6rem max(0.75rem, env(safe-area-inset-right));
+  }
+  .nd-stage-shell {
+    padding: 0 max(4px, env(safe-area-inset-left)) 0 max(4px, env(safe-area-inset-right));
+  }
+  .nd-stage-wrap {
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 960 / 520;
+    border-radius: 0.65rem;
+    border-width: 2px;
+  }
+
+  .nd-hud-top-layer {
+    top: 4px;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 5px;
+  }
+  .nd-team-hud {
+    padding: 4px 6px;
+    gap: 3px;
+    border-radius: 0.72rem;
+  }
+  .nd-portrait-wrap {
+    width: 24px;
+    height: 24px;
+  }
+  .nd-members-list.is-2v2 .nd-portrait-wrap {
+    width: 21px;
+    height: 21px;
+  }
+  .nd-member-row {
+    gap: 4px;
+    padding: 1px 2px;
+  }
+  .nd-member-meta {
+    font-size: 0.65rem;
+  }
+  .nd-fighter-hp-txt {
+    font-size: 0.62rem;
+  }
+  .nd-hp-bar {
+    height: 8px;
+  }
+  .nd-top-skills {
+    gap: 3px;
+    padding-top: 2px;
+  }
+  .nd-skill-chip {
+    padding: 2px 3px;
+    border-radius: 0.45rem;
+    gap: 2px;
+  }
+  .sk-lbl { display: none; }
+  .sk-ico { font-size: 0.72rem; }
+  .sk-cnt { min-width: 14px; height: 14px; font-size: 0.56rem; }
+
+  .nd-center-hub {
+    min-width: 180px;
+    padding: 4px 7px;
+    gap: 3px;
+    border-radius: 0.75rem;
+  }
+  .nd-icon-btn {
+    padding: 2px 6px;
+    font-size: 0.64rem;
+  }
+  .nd-badge,
+  .nd-score-badge {
+    font-size: 0.6rem;
+    padding: 1px 5px;
+  }
+  .nd-wind-box {
+    padding: 1px 6px;
+    gap: 4px;
+  }
+  .nd-wind-track { width: 58px; height: 7px; }
+  .nd-wind-val { font-size: 0.66rem; }
+  .nd-turn-banner {
+    padding: 2px 9px;
+    font-size: 0.66rem;
+  }
+
+  .nd-controls-dock {
+    bottom: max(4px, env(safe-area-inset-bottom));
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 6px;
+    padding: 4px 7px;
+    border-radius: 0.78rem;
+  }
+  .nd-mini-controls { gap: 4px; }
+  .nd-move-cluster,
+  .nd-angle-cluster {
+    padding: 2px 4px;
+    gap: 3px;
+    border-radius: 0.55rem;
+  }
+  .nd-step-btn {
+    width: 24px;
+    height: 24px;
+    font-size: 0.72rem;
+  }
+  .nd-fuel-wrap { width: 32px; }
+  .nd-angle-readout { min-width: 2rem; }
+  .nd-angle-readout strong { font-size: 0.72rem; }
+  .nd-angle-slider { width: 42px; }
+  .nd-power-hint { display: none; }
+  .nd-power-head { font-size: 0.64rem; }
+  .nd-power-pct { font-size: 0.8rem; min-width: 2.3rem; }
+  .nd-power-track { height: 22px; border-width: 2px; }
+  .nd-power-ticks span { font-size: 0.54rem; }
+  .nd-taunt-group { gap: 3px; }
+  .nd-taunt-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
+    border-radius: 0.5rem;
   }
 }
