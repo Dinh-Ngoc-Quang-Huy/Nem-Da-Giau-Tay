@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ghet-nhau-nem-da
+    name: nem-da-giau-tay
     runtime: docker
     plan: free
     healthCheckPath: /health
