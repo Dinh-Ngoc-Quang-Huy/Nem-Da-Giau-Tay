@@ -146,7 +146,7 @@
   const BG_IMG = new Image();
   BG_IMG.src = "static/nemda/bg_schoolyard.jpg";
 
-  const SPRITE_VER = "v21";
+  const SPRITE_VER = "v22";
   const ANIMAL_SPRITES = {};
   for (const a of ANIMALS) {
     const img = new Image();
@@ -154,9 +154,9 @@
     ANIMAL_SPRITES[a.id] = img;
   }
 
-  // Preloaded 3D Studio Weapon Sprites
+  // Preloaded 3D Studio Weapon Sprites (auto-synced with WEAPONS + bomb!)
   const WEAPON_SPRITES = {};
-  const WEAPON_IDS_ALL = ["pan", "bone", "duck", "banana", "bat", "ball", "gold", "diamond", "fish", "carrot", "rock", "bomb"];
+  const WEAPON_IDS_ALL = [...WEAPONS.map((w) => w.id), "bomb"];
   for (const wid of WEAPON_IDS_ALL) {
     const img = new Image();
     img.src = `static/nemda/weapons/${wid}.png?${SPRITE_VER}`;
@@ -3626,6 +3626,12 @@
           : proj.weapon === "duck" ? "QUẠC!!"
           : proj.weapon === "banana" ? "TRƯỢT VỎ!!"
           : proj.weapon === "bat" ? "TUNG TUNG!!"
+          : proj.weapon === "rainbow" ? "CHÓI CẦU VỒNG!!"
+          : proj.weapon === "bamboo" ? "BỐP TRÚC!!"
+          : proj.weapon === "sharkfin" ? "CHÉM VI!!"
+          : proj.weapon === "meat" ? "NGON QUÁ!!"
+          : proj.weapon === "letter" ? "THƯ TỚI!!"
+          : proj.weapon === "freshfish" ? "TÁT CÁ!!"
           : proj.weapon === "diamond" ? "CHÓI LÓA!"
           : proj.weapon === "gold" ? "KENG!!" : "BỘP!";
         if (h.hit_kind === "head") {
