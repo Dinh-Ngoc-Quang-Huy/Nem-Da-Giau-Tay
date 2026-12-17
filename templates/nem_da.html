@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1e293b">
+    <title>Ghét Nhau Ném Đá — Party Animals × Gunny Online</title>
+    <link rel="icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/nemda.css?v={{ asset_version }}">
+    <script defer src="/static/nemda_mesh.js?v={{ asset_version }}"></script>
+    <script defer src="/static/nemda.js?v={{ asset_version }}"></script>
+  </head>
+  <body>
+    <div id="nd-toast" class="nd-toast" role="status" aria-live="polite"></div>
+
+    <!-- ================================================================= -->
+    <!-- LOBBY SCREEN — Party Animals × Brawl Stars Live 3D Hero Showcase   -->
+    <!-- ================================================================= -->
+    <section id="nd-lobby" class="nd-lobby">
+      <div class="nd-lobby-backdrop" aria-hidden="true"></div>
+      <div class="nd-lobby-sunbeams" aria-hidden="true"></div>
+
+      <div class="nd-lobby-shell">
+        <!-- Top Floating Brand & Navigation Bar -->
+        <header class="nd-lobby-header">
+          <div class="nd-brand">
+            <div class="nd-logo" aria-hidden="true">🐾</div>
+            <div>
+              <h1>GHÉT NHAU NÉM ĐÁ</h1>
+              <p class="nd-subtitle">PARTY ANIMALS × GUNNY ORIGIN · 1v1 &amp; 2v2 ONLINE</p>
+            </div>
+          </div>
+          <div class="nd-header-actions">
+            <button type="button" id="btn-lobby-sound" class="nd-pill-btn" title="Bật / tắt âm thanh">🔊 Âm thanh</button>
+          </div>
+        </header>
+
+        <!-- Two-Column Hero Showcase Body -->
+        <div class="nd-lobby-grid">
+          <!-- LEFT: Live 3D Plushie Hero Pedestal -->
+          <aside class="nd-hero-stage">
+            <div class="nd-hero-spotlight" aria-hidden="true"></div>
+            <div class="nd-hero-tags">
+              <span id="nd-hero-weapon-tag" class="nd-hero-chip">🦴 Xương</span>
+              <span class="nd-hero-chip nd-hero-chip-skin">👗 Mặc định</span>
+            </div>
+            <div class="nd-hero-figure-wrap">
+              <img id="nd-hero-preview-img" class="nd-hero-figure" src="/static/nemda/animals/nemo.png?v18" alt="Nhân vật đã chọn">
+            </div>
+            <div class="nd-hero-pedestal" aria-hidden="true"></div>
+            <div class="nd-hero-caption">
+              <h2 id="nd-hero-title">🐶 Corgi Nemo</h2>
+              <span id="nd-selected-animal-badge" class="nd-selected-animal-badge">🐶 Corgi Nemo · 🦴 Xương · 👗 Mặc định</span>
+            </div>
+          </aside>
+
+          <!-- RIGHT: Character Picker + Weapons + Match Modes -->
+          <div class="nd-lobby-controls">
+            <!-- 1. Party Animals Character Ribbon + Weapon Selector -->
+            <div class="nd-party-showcase">
+              <div class="nd-showcase-head">
+                <span class="nd-section-label">1. Chọn Thú Cưng Party Animals</span>
+                <span class="nd-section-tip">10 thú 3D · 8 vũ khí</span>
+              </div>
+              <div id="nd-animal-strip" class="nd-animal-strip" role="radiogroup" aria-label="Chọn nhân vật thú cưng"></div>
+
+              <div class="nd-weapon-row">
+                <span class="nd-weapon-label">🎯 Vũ khí:</span>
+                <div id="nd-weapon-strip" class="nd-weapon-strip" role="radiogroup" aria-label="Chọn vũ khí ném"></div>
+              </div>
+            </div>
+
+            <!-- 2. Team Format (1v1 / 2v2) + Play Mode -->
+            <div class="nd-mode-card">
+              <div class="nd-mode-bar">
+                <div class="nd-format-group" role="radiogroup" aria-label="Chọn thể thức">
+                  <button type="button" class="nd-format-btn is-active" data-teamsize="1">⚔️ 1 vs 1</button>
+                  <button type="button" class="nd-format-btn" data-teamsize="2">🛡️ 2 vs 2</button>
+                </div>
+                <div class="nd-mode-tabs" role="tablist">
+                  <button type="button" class="nd-mode-tab is-active" data-mode="ai">🤖 Đấu Máy</button>
+                  <button type="button" class="nd-mode-tab" data-mode="local">👥 Chung Máy</button>
+                  <button type="button" class="nd-mode-tab" data-mode="lan">🌐 Đấu Online</button>
+                </div>
+              </div>
+
+              <!-- Panel: vs AI -->
+              <div id="panel-ai" class="nd-mode-panel is-active">
+                <div class="nd-form-row">
+                  <label class="nd-field">
+                    <span>Tên của bạn</span>
+                    <input type="text" id="ai-p1-name" maxlength="16" placeholder="vd: Huy" value="Huy">
+                  </label>
+                  <div class="nd-field">
+                    <span>Độ khó của Máy</span>
+                    <div class="nd-diff-group">
+                      <button type="button" class="nd-diff-btn" data-diff="easy">Dễ</button>
+                      <button type="button" class="nd-diff-btn is-active" data-diff="normal">Thường</button>
+                      <button type="button" class="nd-diff-btn" data-diff="hard">Khó</button>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" id="btn-start-ai" class="nd-cta nd-cta-orange">▶ BẮT ĐẦU ĐẤU MÁY!</button>
+              </div>
+
+              <!-- Panel: Local (2P or 4P) -->
+              <div id="panel-local" class="nd-mode-panel">
+                <div class="nd-form-row nd-local-grid">
+                  <label class="nd-field">
+                    <span>Đội Trái 1 (Sau)</span>
+                    <input type="text" id="local-p1-name" maxlength="16" value="Đội Trái 1">
+                  </label>
+                  <label class="nd-field">
+                    <span>Đội Phải 1 (Trước)</span>
+                    <input type="text" id="local-p2-name" maxlength="16" value="Đội Phải 1">
+                  </label>
+                  <label class="nd-field nd-2v2-only is-hidden">
+                    <span>Đội Trái 2 (Trước)</span>
+                    <input type="text" id="local-p3-name" maxlength="16" value="Đội Trái 2">
+                  </label>
+                  <label class="nd-field nd-2v2-only is-hidden">
+                    <span>Đội Phải 2 (Sau)</span>
+                    <input type="text" id="local-p4-name" maxlength="16" value="Đội Phải 2">
+                  </label>
+                </div>
+                <button type="button" id="btn-start-local" class="nd-cta nd-cta-green">▶ BẮT ĐẦU CHƠI CHUNG MÁY!</button>
+              </div>
+
+              <!-- Panel: LAN (1v1 or 2v2) -->
+              <div id="panel-lan" class="nd-mode-panel">
+                <div class="nd-form-row">
+                  <label class="nd-field">
+                    <span>Tên của bạn</span>
+                    <input type="text" id="lan-name" maxlength="16" placeholder="Nhập tên của bạn">
+                  </label>
+                  <label class="nd-field">
+                    <span>Mã phòng (Room ID)</span>
+                    <input type="text" id="lan-room-id" maxlength="19" placeholder="vd: thu88">
+                  </label>
+                </div>
+                <div class="nd-lan-btns">
+                  <button type="button" id="btn-lan-create" class="nd-cta nd-cta-orange">🏠 Tạo Phòng Online</button>
+                  <button type="button" id="btn-lan-join" class="nd-cta nd-cta-blue">⚡ Vào Phòng</button>
+                </div>
+                <div class="nd-rooms-box">
+                  <div class="nd-rooms-head">
+                    <span>Phòng Ném Đá đang mở trực tuyến</span>
+                    <button type="button" id="btn-lan-refresh" class="nd-mini-btn">↻ Làm mới</button>
+                  </div>
+                  <div id="lan-rooms-list" class="nd-rooms-list">
+                    <div class="nd-rooms-empty">Đang tải danh sách phòng…</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- ARENA SCREEN — Full-Bleed Stage + Floating Glass Arcade HUD       -->
+    <!-- ================================================================= -->
+    <section id="nd-arena" class="nd-arena is-hidden">
+      <!-- Ambient Seamless Sky/Schoolyard Backdrop (eliminates side dead bars!) -->
+      <div class="nd-arena-ambient" aria-hidden="true"></div>
+
+      <!-- Full-Viewport Stage Container -->
+      <div class="nd-stage-shell">
+        <div class="nd-stage-wrap">
+          <canvas id="nd-canvas" width="960" height="520" title="Giữ chuột trái trên sàn đấu (hoặc phím Space) để gồng lực &amp; nhả để ném!"></canvas>
+
+          <!-- Waiting for LAN players overlay -->
+          <div id="nd-waiting-overlay" class="nd-overlay is-hidden">
+            <div class="nd-overlay-card">
+              <div class="nd-overlay-icon">📡</div>
+              <h2 id="nd-wait-title">Đang chờ người chơi vào phòng…</h2>
+              <p>Gửi link trang web và mã phòng <strong id="nd-wait-room-code">---</strong> cho bạn bè cùng vào chơi!</p>
+              <div id="nd-wait-roster" class="nd-wait-roster"></div>
+              <button type="button" id="btn-wait-cancel" class="nd-cta nd-cta-orange">← Quay về sảnh</button>
+            </div>
+          </div>
+
+          <!-- Victory / Defeat overlay -->
+          <div id="nd-finish-overlay" class="nd-overlay is-hidden">
+            <div class="nd-overlay-card nd-finish-card">
+              <div id="nd-finish-icon" class="nd-overlay-icon">🏆</div>
+              <h2 id="nd-finish-title">CHIẾN THẮNG!</h2>
+              <p id="nd-finish-sub">Đối thủ đã gục ngã sau những cú ném chuẩn xác!</p>
+              <div id="nd-finish-awards" class="nd-finish-awards"></div>
+              <div class="nd-overlay-btns">
+                <button type="button" id="btn-finish-rematch" class="nd-cta nd-cta-green">🔄 Đấu ván mới</button>
+                <button type="button" id="btn-finish-lobby" class="nd-cta nd-cta-blue">🏠 Về sảnh</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING TOP HUD OVERLAY (Both Teams HP + Skills + Center Wind/Turn/Nav) -->
+      <div class="nd-hud-top-layer">
+        <!-- LEFT TEAM GLASS CARD -->
+        <div id="hud-team-0" class="nd-team-hud nd-team-left">
+          <div id="hud-left-members" class="nd-members-list"></div>
+          <div id="skills-left" class="nd-top-skills" data-team="0" aria-label="Kỹ năng Đội Trái">
+            <button type="button" class="nd-skill-chip sk-double" data-skill="double" data-team="0" title="Ném liên tiếp 2 phát">
+              <span class="sk-ico">×2</span><span class="sk-lbl">Ném Đôi</span><span class="sk-cnt" data-cnt="double">2</span>
+            </button>
+            <button type="button" class="nd-skill-chip sk-heavy" data-skill="heavy" data-team="0" title="Vũ khí Cỡ Đại sát thương cực mạnh">
+              <span class="sk-ico">💥</span><span class="sk-lbl">Cỡ Đại</span><span class="sk-cnt" data-cnt="heavy">2</span>
+            </button>
+            <button type="button" class="nd-skill-chip sk-bomb" data-skill="bomb" data-team="0" title="Bom Nổ diện rộng xuyên tường">
+              <span class="sk-ico">💣</span><span class="sk-lbl">Bom Nổ</span><span class="sk-cnt" data-cnt="bomb">1</span>
+            </button>
+            <button type="button" class="nd-skill-chip is-heal sk-heal" data-skill="heal" data-team="0" title="Hồi +60 HP (mất lượt)">
+              <span class="sk-ico">🩹</span><span class="sk-lbl">Hồi +60</span><span class="sk-cnt" data-cnt="heal">2</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CENTER FLOATING COMMAND HUB (Compact Nav + Wind + Turn + Sudden Death) -->
+        <div class="nd-center-hub">
+          <div class="nd-mini-nav">
+            <button type="button" id="btn-back-lobby" class="nd-icon-btn" title="Về Sảnh Ném Đá">← Sảnh</button>
+            <button type="button" id="btn-arena-sound" class="nd-icon-btn nd-icon-sq" title="Bật / tắt âm thanh">🔊</button>
+            <span id="nd-room-badge" class="nd-badge">🤖 1v1</span>
+            <span id="nd-score-badge" class="nd-score-badge">0 - 0</span>
+            <button type="button" id="btn-rematch-top" class="nd-icon-btn nd-icon-sq" title="Chơi lại ván mới">🔄</button>
+          </div>
+
+          <div class="nd-wind-box" title="Hướng gió &amp; sức gió ảnh hưởng đường bay">
+            <span class="nd-wind-label">GIÓ</span>
+            <div class="nd-wind-meter">
+              <span id="nd-wind-arrow-l" class="nd-wind-arrow">◀</span>
+              <div class="nd-wind-track">
+                <div class="nd-wind-center"></div>
+                <div id="nd-wind-fill" class="nd-wind-fill"></div>
+              </div>
+              <span id="nd-wind-arrow-r" class="nd-wind-arrow">▶</span>
+            </div>
+            <span id="nd-wind-val" class="nd-wind-val">0</span>
+          </div>
+
+          <div class="nd-turn-row">
+            <div id="nd-turn-banner" class="nd-turn-banner">⚡ LƯỢT CỦA BẠN!</div>
+            <span id="nd-sudden-badge" class="nd-sudden-badge is-hidden" title="Từ lượt 12 trở đi: Sát thương ×1.5!">🔥 ×1.5</span>
+          </div>
+        </div>
+
+        <!-- RIGHT TEAM GLASS CARD -->
+        <div id="hud-team-1" class="nd-team-hud nd-team-right">
+          <div id="hud-right-members" class="nd-members-list"></div>
+          <div id="skills-right" class="nd-top-skills" data-team="1" aria-label="Kỹ năng Đội Phải">
+            <button type="button" class="nd-skill-chip sk-double" data-skill="double" data-team="1" title="Ném liên tiếp 2 phát">
+              <span class="sk-ico">×2</span><span class="sk-lbl">Ném Đôi</span><span class="sk-cnt" data-cnt="double">2</span>
+            </button>
+            <button type="button" class="nd-skill-chip sk-heavy" data-skill="heavy" data-team="1" title="Vũ khí Cỡ Đại sát thương cực mạnh">
+              <span class="sk-ico">💥</span><span class="sk-lbl">Cỡ Đại</span><span class="sk-cnt" data-cnt="heavy">2</span>
+            </button>
+            <button type="button" class="nd-skill-chip sk-bomb" data-skill="bomb" data-team="1" title="Bom Nổ diện rộng xuyên tường">
+              <span class="sk-ico">💣</span><span class="sk-lbl">Bom Nổ</span><span class="sk-cnt" data-cnt="bomb">1</span>
+            </button>
+            <button type="button" class="nd-skill-chip is-heal sk-heal" data-skill="heal" data-team="1" title="Hồi +60 HP (mất lượt)">
+              <span class="sk-ico">🩹</span><span class="sk-lbl">Hồi +60</span><span class="sk-cnt" data-cnt="heal">2</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING BOTTOM GUNNY ORIGIN CONTROL CONSOLE -->
+      <footer class="nd-controls-dock">
+        <!-- Left compact: Move (<- ->) + Angle -->
+        <div class="nd-mini-controls">
+          <div class="nd-move-cluster" title="Di chuyển trái / phải bằng phím ← → hoặc A / D">
+            <button type="button" id="btn-move-left" class="nd-step-btn" title="Đi sang trái (←)">◀</button>
+            <div class="nd-fuel-wrap">
+              <span class="nd-mini-lbl">ĐI BỘ</span>
+              <div class="nd-fuel-bar"><div id="nd-fuel-fill" class="nd-fuel-fill" style="width:100%"></div></div>
+            </div>
+            <button type="button" id="btn-move-right" class="nd-step-btn" title="Đi sang phải (→)">▶</button>
+          </div>
+
+          <div class="nd-angle-cluster" title="Chỉnh góc 20°–85° (≥75° kích hoạt ☄️ Siêu Cao +20% DMG!)">
+            <button type="button" id="btn-angle-down" class="nd-step-btn" title="Giảm góc (↓)">−</button>
+            <div class="nd-angle-readout">
+              <span class="nd-mini-lbl">GÓC</span>
+              <strong id="nd-angle-val">52°</strong>
+            </div>
+            <button type="button" id="btn-angle-up" class="nd-step-btn" title="Tăng góc (↑)">+</button>
+            <input type="range" id="nd-angle-range" class="nd-angle-slider" min="20" max="85" value="52">
+          </div>
+        </div>
+
+        <!-- Center FULL-WIDTH Gunny Origin Plasma Power Bar -->
+        <div class="nd-gunny-power-wrap">
+          <div class="nd-power-head">
+            <span class="nd-power-hint">🎯 <strong>Giữ Chuột / Space</strong> gồng lực (Loop 0↔100%) · <strong>Click lên thanh</strong> cắm mốc Gunny</span>
+            <div class="nd-power-stats">
+              <span id="nd-marker-badge" class="nd-marker-badge is-hidden">
+                Mốc: <strong id="nd-marker-pct">0%</strong>
+                <button type="button" id="btn-clear-marker" class="nd-marker-clear" title="Xóa mốc đánh dấu">✕</button>
+              </span>
+              <span id="nd-power-pct" class="nd-power-pct">0%</span>
+            </div>
+          </div>
+
+          <div id="nd-power-track" class="nd-power-track" title="Click nhanh để đánh dấu mốc lực kiểu Gunny · Giữ chuột trái hoặc Space để gồng lực">
+            <div id="nd-power-fill" class="nd-power-fill"></div>
+            <div class="nd-power-segments" aria-hidden="true"></div>
+            <div id="nd-power-prev" class="nd-power-prev" title="Lực lượt ném trước"></div>
+            <div id="nd-power-marker" class="nd-power-marker is-hidden" title="Mốc đánh dấu Gunny">
+              <span id="nd-power-marker-lbl" class="nd-marker-tip">50%</span>
+            </div>
+            <div class="nd-power-ticks" aria-hidden="true">
+              <span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right compact: Quick Neural Voice Taunts -->
+        <div class="nd-taunt-group" aria-label="Cà khịa có giọng nói">
+          <button type="button" class="nd-taunt-btn" data-voice="0" data-emoji="🧱" data-text="Núp nữa đi!" title="Núp nữa đi! (Có tiếng)">🧱</button>
+          <button type="button" class="nd-taunt-btn" data-voice="1" data-emoji="😜" data-text="Trời ơi hụt rồi!" title="Trời ơi hụt rồi! (Có tiếng)">😜</button>
+          <button type="button" class="nd-taunt-btn" data-voice="2" data-emoji="💥" data-text="Bay màu nè!" title="Bay màu nè! (Có tiếng)">💥</button>
+          <button type="button" class="nd-taunt-btn" data-voice="3" data-emoji="🙏" data-text="Tha đi mà!" title="Tha đi mà! (Có tiếng)">🙏</button>
+        </div>
+      </footer>
+    </section>
+  </body>
+</html>

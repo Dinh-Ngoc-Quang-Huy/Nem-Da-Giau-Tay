@@ -1,0 +1,5 @@
+target/
+.git/
+*.bat
+.DS_Store
+Thumbs.db

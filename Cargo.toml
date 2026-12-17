@@ -1,0 +1,22 @@
+[package]
+name = "ghet-nhau-nem-da"
+version = "1.0.0"
+edition = "2024"
+description = "Ghét Nhau Ném Đá — Party Animals x Gunny Online (1v1 & 2v2 SSE multiplayer)"
+
+[dependencies]
+askama = "0.16"
+axum = "0.8"
+futures-util = "0.3"
+rand = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["fs", "cors", "compression-br", "compression-gzip"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

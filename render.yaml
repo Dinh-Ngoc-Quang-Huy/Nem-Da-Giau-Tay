@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ghet-nhau-nem-da
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: STATIC_DIR
+        value: /app/static
+      - key: RUST_LOG
+        value: info
