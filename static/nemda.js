@@ -1534,7 +1534,7 @@
         ctx.restore();
       }
 
-      // --- TIER 2 (<=44%): Calibrated 3D Forehead Gauze Wrap + Arm Sling Plaster Cast + Sweat Drop! ---
+      // --- TIER 2 (<=44%): Calibrated 3D Forehead Gauze Wrap + Sweat Drop! ---
       if (hpPct <= 0.44) {
         // 2a. Soft sculpted 3D Forehead Wrap with gauze folds & fluttering back tie-tail
         const gGrad = ctx.createLinearGradient(hx, hd.fy - 5, hx, hd.fy + 6);
@@ -1556,6 +1556,13 @@
         ctx.moveTo(hx - halfW * 0.55, hd.fy - 1.2); ctx.lineTo(hx - halfW * 0.08, hd.fy + 4.4);
         ctx.moveTo(hx + halfW * 0.14, hd.fy - 1.2); ctx.lineTo(hx + halfW * 0.56, hd.fy + 4.4);
         ctx.stroke();
+        // Tiny red medical cross on forehead gauze
+        ctx.save();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(hx - 2.6, hd.fy + 0.1, 5.2, 1.7);
+        ctx.fillRect(hx - 0.85, hd.fy - 1.65, 1.7, 5.2);
+        ctx.restore();
         const flutter = Math.sin(time * 6.5) * 2.4;
         ctx.fillStyle = gGrad;
         ctx.beginPath();
@@ -1582,97 +1589,10 @@
         ctx.arc(hx - halfW + 1.2, swY - 0.5, 1.1, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-
-        // 2c. Hilarious 3D Arm Sling + White Plaster Forearm Cast across chest!
-        ctx.save();
-        // Diagonal white sling strap from back shoulder down around cast
-        ctx.strokeStyle = "#f1f5f9";
-        ctx.lineWidth = 4.2;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(hx - 14, -56);
-        ctx.quadraticCurveTo(hx - 4, -44, hx + 6, -34);
-        ctx.stroke();
-        // Thick chunky 3D plaster forearm cast cradling front paw
-        ctx.translate(hx - 1, -35);
-        ctx.rotate(-0.18);
-        const castG = ctx.createLinearGradient(0, -7, 0, 8);
-        castG.addColorStop(0, "#ffffff");
-        castG.addColorStop(0.55, "#e2e8f0");
-        castG.addColorStop(1, "#94a3b8");
-        ctx.fillStyle = castG;
-        ctx.beginPath();
-        ctx.roundRect(-14, -6.5, 27, 13, 6.5);
-        ctx.fill();
-        // Cast wrap seam lines + tiny blue bandage clip detail
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.45)";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(-6, -6); ctx.lineTo(-2, 6);
-        ctx.moveTo(2, -6);  ctx.lineTo(6, 6);
-        ctx.stroke();
-        // Fluffy cotton cuff at wrist edge of cast
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.roundRect(10, -5.5, 4.5, 11, 2.2);
-        ctx.fill();
-        ctx.restore();
       }
 
-      // --- TIER 3 (<=22% — Hấp hối!): Thick 3D Plaster LEG CAST + Belly Gauze + Red Danger Ring! ---
+      // --- TIER 3 (<=22% — Hấp hối!): Pulsing Red Danger Ring on cobblestones ---
       if (hpPct <= 0.22) {
-        // 3a. Chunky 3D Plaster Leg Cast wrapping front leg & foot (with funny red "+" cross!)
-        ctx.save();
-        const lx = hx + 7;
-        const legG = ctx.createLinearGradient(lx - 9, -20, lx + 12, 2);
-        legG.addColorStop(0, "#ffffff");
-        legG.addColorStop(0.55, "#e2e8f0");
-        legG.addColorStop(1, "#94a3b8");
-        ctx.fillStyle = legG;
-        // Upper shin tube + L-shaped plastered foot boot
-        ctx.beginPath();
-        ctx.moveTo(lx - 7.5, -21);
-        ctx.lineTo(lx + 6.5, -21);
-        ctx.lineTo(lx + 7.5, -7);
-        ctx.quadraticCurveTo(lx + 15.5, -6.5, lx + 15.5, -1.5);
-        ctx.quadraticCurveTo(lx + 15.5, 3, lx + 9.5, 3);
-        ctx.lineTo(lx - 6.5, 3);
-        ctx.quadraticCurveTo(lx - 9.5, 3, lx - 9, -3);
-        ctx.closePath();
-        ctx.fill();
-        // Fluffy white cotton rim at top of leg cast
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.roundRect(lx - 8.5, -23, 16, 4.5, 2.2);
-        ctx.fill();
-        // Plaster wrap lines + cute red medical cross doodle on the leg cast!
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.42)";
-        ctx.lineWidth = 1.05;
-        ctx.beginPath();
-        ctx.moveTo(lx - 7, -14); ctx.lineTo(lx + 6.5, -11);
-        ctx.moveTo(lx - 8, -7);  ctx.lineTo(lx + 7, -4);
-        ctx.stroke();
-        ctx.fillStyle = "#ef4444";
-        ctx.fillRect(lx - 2.5, -15, 5, 1.8);
-        ctx.fillRect(lx - 0.9, -16.6, 1.8, 5);
-        ctx.restore();
-
-        // 3b. Extra bandage wrap around waist
-        const bw = Math.min(20, halfW + 5);
-        const mGrad = ctx.createLinearGradient(hx - bw, 0, hx + bw, 0);
-        mGrad.addColorStop(0, "#cbd5e1");
-        mGrad.addColorStop(0.45, "#ffffff");
-        mGrad.addColorStop(1, "#cbd5e1");
-        ctx.fillStyle = mGrad;
-        ctx.save();
-        ctx.translate(hx - 2, -26);
-        ctx.rotate(0.08);
-        ctx.beginPath();
-        ctx.roundRect(-bw, -3.5, bw * 2, 7, 3.5);
-        ctx.fill();
-        ctx.restore();
-
-        // 3c. Pulsing red low-HP danger ring on cobblestones
         ctx.shadowBlur = 0;
         const dangerAlpha = 0.30 + Math.abs(Math.sin(time * 6.5)) * 0.45;
         ctx.strokeStyle = `rgba(239, 68, 68, ${dangerAlpha})`;
