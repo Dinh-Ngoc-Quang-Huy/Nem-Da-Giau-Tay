@@ -105,14 +105,21 @@
   }
 
   // Background schoolyard sprite + Preloaded 3D Plushie Animal Sprites & HD Portraits
+  // Relative static paths work identically on both root ("/") and GitHub Pages subpath ("/Nem-Da-Giau-Tay/")
+  const API_BASE = (() => {
+    const q = new URLSearchParams(window.location.search).get("server");
+    return q ? q.replace(/\/+$/, "") : "";
+  })();
+  const IS_GITHUB_PAGES = window.location.hostname.endsWith(".github.io") && !API_BASE;
+
   const BG_IMG = new Image();
-  BG_IMG.src = "/static/nemda/bg_schoolyard.jpg";
+  BG_IMG.src = "static/nemda/bg_schoolyard.jpg";
 
   const SPRITE_VER = "v18";
   const ANIMAL_SPRITES = {};
   for (const a of ANIMALS) {
     const img = new Image();
-    img.src = `/static/nemda/animals/${a.id}.png?${SPRITE_VER}`;
+    img.src = `static/nemda/animals/${a.id}.png?${SPRITE_VER}`;
     ANIMAL_SPRITES[a.id] = img;
   }
 
@@ -121,11 +128,11 @@
   const WEAPON_IDS_ALL = ["pan", "bone", "ball", "gold", "diamond", "fish", "carrot", "rock", "bomb"];
   for (const wid of WEAPON_IDS_ALL) {
     const img = new Image();
-    img.src = `/static/nemda/weapons/${wid}.png?${SPRITE_VER}`;
+    img.src = `static/nemda/weapons/${wid}.png?${SPRITE_VER}`;
     WEAPON_SPRITES[wid] = img;
   }
   function getWeaponSpriteUrl(weaponId) {
-    return `/static/nemda/weapons/${weaponId || "rock"}.png?${SPRITE_VER}`;
+    return `static/nemda/weapons/${weaponId || "rock"}.png?${SPRITE_VER}`;
   }
 
   // ---------------------------------------------------------------------------
@@ -150,7 +157,7 @@
     if (sfxLoaded) return;
     sfxLoaded = true;
     for (const name of SFX_FILES) {
-      fetch(`/static/sfx/nemda/${name}.ogg?v12`)
+      fetch(`static/sfx/nemda/${name}.ogg?v12`)
         .then((r) => (r.ok ? r.arrayBuffer() : null))
         .then((ab) => (ab ? ctx.decodeAudioData(ab) : null))
         .then((buf) => { if (buf) SFX_BUFFERS[name] = buf; })
@@ -327,7 +334,7 @@
 
   // Preload 4 Neural Vietnamese Voice Taunt MP3 clips
   const TAUNT_VOICES = [0, 1, 2, 3].map((i) => {
-    const au = new Audio(`/static/sfx/nemda/taunt_${i}.mp3?v8`);
+    const au = new Audio(`static/sfx/nemda/taunt_${i}.mp3?v8`);
     au.preload = "auto";
     return au;
   });
@@ -1834,7 +1841,7 @@
 
   function getAnimalPortrait(animalId) {
     const a = getAnimal(animalId);
-    return `/static/nemda/portraits/${a.id}.png?${SPRITE_VER}`;
+    return `static/nemda/portraits/${a.id}.png?${SPRITE_VER}`;
   }
 
   function lightenHex(hex, amt) {
@@ -2120,7 +2127,7 @@
     }
     const heroImg = $("nd-hero-preview-img");
     if (heroImg) {
-      const nextSrc = `/static/nemda/animals/${a.id}.png?${SPRITE_VER}`;
+      const nextSrc = `static/nemda/animals/${a.id}.png?${SPRITE_VER}`;
       if (!heroImg.src.endsWith(nextSrc)) {
         heroImg.src = nextSrc;
         heroImg.classList.remove("is-pop");
@@ -2686,8 +2693,13 @@
 
   async function refreshLanRooms() {
     const listEl = $("lan-rooms-list");
+    if (IS_GITHUB_PAGES) {
+      listEl.innerHTML = `<div class="nd-rooms-empty">Web GitHub Pages chơi ngay <strong>Đấu Máy</strong> &amp; <strong>Chung Máy (1v1/2v2)</strong>. Muốn mở phòng Đấu Online nhiều máy hãy deploy repo này lên Render (Free) hoặc thêm <code>?server=LINK_SERVER</code>!</div>`;
+      return;
+    }
     try {
-      const res = await fetch("/nemda/rooms");
+      const res = await fetch(`${API_BASE}/nemda/rooms`);
+      if (!res.ok) throw new Error("offline");
       const rooms = await res.json();
       if (!rooms.length) {
         listEl.innerHTML = `<div class="nd-rooms-empty">Chưa có phòng nào — hãy bấm Tạo Phòng Online!</div>`;
@@ -2709,15 +2721,19 @@
         listEl.appendChild(row);
       }
     } catch (_) {
-      listEl.innerHTML = `<div class="nd-rooms-empty">Không tải được danh sách phòng.</div>`;
+      listEl.innerHTML = `<div class="nd-rooms-empty">Chưa kết nối server Online (chỉ khả dụng khi chạy trên Render/Local).</div>`;
     }
   }
 
   async function lanJoinOrCreate(isCreate) {
+    if (IS_GITHUB_PAGES) {
+      showToast("Bản GitHub Pages chơi ngay Đấu Máy & Chung Máy! Để Đấu Online hãy deploy lên Render nhé.");
+      return;
+    }
     const name = ($("lan-name").value || "").trim() || "Thú Cưng";
     const roomId = ($("lan-room-id").value || "").trim();
     if (!roomId) { showToast("Hãy nhập Mã phòng (vd: thu88)!"); return; }
-    const url = isCreate ? "/nemda/room/create" : "/nemda/room/join";
+    const url = isCreate ? `${API_BASE}/nemda/room/create` : `${API_BASE}/nemda/room/join`;
     const body = isCreate
       ? { room_id: roomId, name, team_size: selectedTeamSize, animal: selectedAnimal, weapon: selectedWeapon, outfit: "default" }
       : { room_id: roomId, name, animal: selectedAnimal, weapon: selectedWeapon, outfit: "default" };
@@ -2809,7 +2825,7 @@
 
   function openLanSse() {
     closeSse();
-    const url = `/nemda/events?room=${encodeURIComponent(game.roomId)}&token=${encodeURIComponent(game.token)}`;
+    const url = `${API_BASE}/nemda/events?room=${encodeURIComponent(game.roomId)}&token=${encodeURIComponent(game.token)}`;
     const es = new EventSource(url);
     es.onmessage = (ev) => {
       try {
@@ -2868,7 +2884,7 @@
     const now = performance.now();
     if (now - game.lastMoveSyncAt < 140) return;
     game.lastMoveSyncAt = now;
-    fetch("/nemda/action/move", {
+    fetch(`${API_BASE}/nemda/action/move`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ room_id: game.roomId, token: game.token, x }),
@@ -2924,7 +2940,7 @@
 
     if (game.mode === "lan") {
       game.phase = "animating";
-      fetch("/nemda/action/throw", {
+      fetch(`${API_BASE}/nemda/action/throw`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -2975,7 +2991,7 @@
     const ts = f ? game.teamSkills[f.team] : null;
     if (!f || !canHumanControlNow() || !ts || ts.heal <= 0) return;
     if (game.mode === "lan") {
-      fetch("/nemda/action/heal", {
+      fetch(`${API_BASE}/nemda/action/heal`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ room_id: game.roomId, token: game.token }),
@@ -3671,7 +3687,7 @@
       const text = btn.dataset.text || "Haha!";
       const voiceId = btn.dataset.voice !== undefined ? Number(btn.dataset.voice) : null;
       if (game.mode === "lan") {
-        fetch("/nemda/action/emote", {
+        fetch(`${API_BASE}/nemda/action/emote`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ room_id: game.roomId, token: game.token, emoji, text, voice_id: voiceId }),
@@ -4751,7 +4767,7 @@
   const leaveToLobby = () => {
     clearTimeout(aiTimer);
     if (game.mode === "lan" && game.roomId && game.token) {
-      fetch("/nemda/room/leave", {
+      fetch(`${API_BASE}/nemda/room/leave`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ room_id: game.roomId, token: game.token }),
@@ -4769,7 +4785,7 @@
 
   const doRematch = () => {
     if (game.mode === "lan") {
-      fetch("/nemda/action/rematch", {
+      fetch(`${API_BASE}/nemda/action/rematch`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ room_id: game.roomId, token: game.token }),

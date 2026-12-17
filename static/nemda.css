@@ -88,7 +88,7 @@ body {
   background:
     radial-gradient(circle at 22% 20%, rgba(254, 240, 138, 0.32), transparent 52%),
     radial-gradient(circle at 82% 80%, rgba(249, 115, 22, 0.25), transparent 55%),
-    url("/static/nemda/bg_schoolyard.jpg") center / cover no-repeat;
+    url("nemda/bg_schoolyard.jpg") center / cover no-repeat;
   filter: blur(7px) saturate(1.18) brightness(0.78);
   pointer-events: none;
 }
@@ -760,7 +760,7 @@ body {
   position: absolute;
   inset: -20px;
   z-index: 0;
-  background: url("/static/nemda/bg_schoolyard.jpg") center / cover no-repeat;
+  background: url("nemda/bg_schoolyard.jpg") center / cover no-repeat;
   filter: blur(16px) saturate(1.16) brightness(0.92);
   transform: scale(1.06);
   pointer-events: none;

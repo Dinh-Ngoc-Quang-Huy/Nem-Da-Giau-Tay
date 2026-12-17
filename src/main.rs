@@ -4,6 +4,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use axum::Router;
+use axum::response::Redirect;
 use axum::routing::{get, post};
 use tower_http::compression::CompressionLayer;
 use tower_http::compression::predicate::{NotForContentType, Predicate, SizeAbove};
@@ -31,8 +32,8 @@ fn build_router(static_dir: &str) -> Router {
 
     Router::new()
         .route("/", get(nem_da::nem_da_shell))
-        .route("/nemda", get(nem_da::nem_da_shell))
-        .route("/nemda/", get(nem_da::nem_da_shell))
+        .route("/nemda", get(|| async { Redirect::permanent("/") }))
+        .route("/nemda/", get(|| async { Redirect::permanent("/") }))
         .route("/health", get(health))
         .route("/nemda/rooms", get(nem_da::list_rooms))
         .route("/nemda/room/create", post(nem_da::room_create))
