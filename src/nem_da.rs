@@ -286,6 +286,7 @@ pub struct SkyRing {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct NemFighterView {
+    pub id: String,
     pub slot: u8,
     pub team: u8, // 0 = Left, 1 = Right
     pub name: String,
@@ -302,6 +303,7 @@ pub struct NemRoomState {
     pub room_id: String,
     pub team_size: u8, // 1 = 1v1, 2 = 2v2
     pub phase: String, // "waiting" | "playing" | "finished"
+    pub host_id: Option<String>,
     pub turn_slot: u8,
     pub wind: i8,
     pub round: u32,
@@ -396,6 +398,7 @@ struct NemRoom {
     room_id: String,
     team_size: u8,
     phase: String,
+    host_token: String,
     turn_slot: u8,
     wind: i8,
     round: u32,
@@ -499,6 +502,14 @@ impl NemRoom {
         out
     }
 
+    fn host_id(&self) -> Option<String> {
+        self.slots
+            .iter()
+            .flatten()
+            .find(|f| f.token == self.host_token)
+            .map(|f| f.view.id.clone())
+    }
+
     fn snapshot(&self) -> NemRoomState {
         let awards = if self.phase == "finished" {
             self.compute_awards()
@@ -509,6 +520,7 @@ impl NemRoom {
             room_id: self.room_id.clone(),
             team_size: self.team_size,
             phase: self.phase.clone(),
+            host_id: self.host_id(),
             turn_slot: self.turn_slot,
             wind: self.wind,
             round: self.round,
@@ -644,6 +656,12 @@ fn random_token() -> String {
     let a: u64 = rng.random();
     let b: u64 = rng.random();
     format!("{a:016x}{b:016x}")
+}
+
+fn random_player_id() -> String {
+    let mut rng = rand::rng();
+    let a: u32 = rng.random();
+    format!("{a:08x}")
 }
 
 fn random_wind(sudden_death: bool) -> i8 {
@@ -995,6 +1013,16 @@ pub struct JoinRoomReq {
     pub weapon: String,
     #[serde(default)]
     pub outfit: String,
+    #[serde(default)]
+    pub preferred_team: Option<u8>,
+}
+
+#[derive(Deserialize)]
+pub struct SwitchSlotReq {
+    pub room_id: String,
+    pub token: String,
+    #[serde(default)]
+    pub target_slot: Option<u8>,
 }
 
 #[derive(Deserialize)]
@@ -1089,7 +1117,8 @@ pub async fn list_rooms(State(state): State<AppState>) -> Json<Vec<RoomSummary>>
                 .slots
                 .iter()
                 .flatten()
-                .next()
+                .find(|p| p.token == r.host_token)
+                .or_else(|| r.slots.iter().flatten().next())
                 .map_or_else(|| "Chủ phòng".to_string(), |p| p.view.name.clone());
             RoomSummary {
                 room_id: r.room_id.clone(),
@@ -1132,6 +1161,7 @@ pub async fn room_create(
     }
 
     let token = random_token();
+    let player_id = random_player_id();
     let (tx, _) = broadcast::channel(64);
     let max_slots = usize::from(team_size).saturating_mul(2);
     let init_skills = SkillCounts::for_team_size(team_size);
@@ -1140,6 +1170,7 @@ pub async fn room_create(
         *first = Some(NemFighterSlot {
             token: token.clone(),
             view: NemFighterView {
+                id: player_id.clone(),
                 slot: 0,
                 team: 0,
                 name,
@@ -1158,6 +1189,7 @@ pub async fn room_create(
         room_id: room_id.clone(),
         team_size,
         phase: "waiting".to_string(),
+        host_token: token.clone(),
         turn_slot: 0,
         wind: random_wind(false),
         round: 1,
@@ -1180,6 +1212,7 @@ pub async fn room_create(
         "ok": true,
         "room_id": room_id,
         "token": token,
+        "player_id": player_id,
         "slot": 0,
         "team": 0,
         "state": snap,
@@ -1207,7 +1240,13 @@ pub async fn room_join(
         return err_json("Không tìm thấy phòng — hãy kiểm tra lại Mã phòng!");
     };
 
-    let Some(free_idx) = room.slots.iter().position(Option::is_none) else {
+    let preferred_idx = req.preferred_team.filter(|t| *t <= 1).and_then(|t| {
+        room.slots
+            .iter()
+            .enumerate()
+            .find_map(|(i, s)| (s.is_none() && i % 2 == usize::from(t)).then_some(i))
+    });
+    let Some(free_idx) = preferred_idx.or_else(|| room.slots.iter().position(Option::is_none)) else {
         let max_p = room.team_size.saturating_mul(2);
         return err_json(format!("Phòng đã đủ {max_p} người chơi!"));
     };
@@ -1220,6 +1259,7 @@ pub async fn room_join(
     let weapon = sanitize_weapon(&req.weapon, &animal);
     let outfit = sanitize_outfit(&req.outfit);
     let token = random_token();
+    let player_id = random_player_id();
     let ts = room.team_size;
     let t_skills = room
         .team_skills
@@ -1231,6 +1271,7 @@ pub async fn room_join(
         *cell = Some(NemFighterSlot {
             token: token.clone(),
             view: NemFighterView {
+                id: player_id.clone(),
                 slot: slot_u8,
                 team: team_u8,
                 name,
@@ -1245,13 +1286,7 @@ pub async fn room_join(
         });
     }
 
-    if room.is_full() {
-        room.phase = "playing".to_string();
-        room.turn_slot = 0;
-        room.wind = random_wind(false);
-        room.winner_team = None;
-        room.reset_round_fighters();
-    }
+    // Stay in waiting phase even when full so players can pick/swap teams before Host starts!
     room.seq = room.seq.saturating_add(1);
     room.last_activity = Instant::now();
 
@@ -1264,10 +1299,159 @@ pub async fn room_join(
         "ok": true,
         "room_id": room_id,
         "token": token,
+        "player_id": player_id,
         "slot": slot_u8,
         "team": team_u8,
         "state": snap,
     }))
+}
+
+/// `POST /nemda/room/slot` — move to another slot/team or swap slots while in waiting phase.
+#[allow(clippy::significant_drop_tightening)]
+pub async fn room_switch_slot(
+    State(state): State<AppState>,
+    Json(req): Json<SwitchSlotReq>,
+) -> Json<serde_json::Value> {
+    let mut rooms = state
+        .nem_rooms
+        .rooms
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let Some(room) = rooms.get_mut(&req.room_id) else {
+        return err_json("Phòng không tồn tại");
+    };
+    let Some(my_slot) = room.slot_for_token(&req.token) else {
+        return err_json("Phiên chơi không hợp lệ");
+    };
+    if room.phase != "waiting" {
+        return err_json("Chỉ có thể đổi đội khi đang ở phòng chờ!");
+    }
+
+    let max_slots = room.max_slots();
+    let my_idx = usize::from(my_slot);
+    let my_team = my_slot % 2;
+
+    let dest_idx = if let Some(target) = req.target_slot {
+        let idx = usize::from(target);
+        if idx >= max_slots {
+            return err_json("Vị trí đội không hợp lệ");
+        }
+        idx
+    } else {
+        let other_team = usize::from(my_team == 0);
+        // Prefer an empty slot on the opposite team; if full, swap with first slot on opposite team.
+        room.slots
+            .iter()
+            .enumerate()
+            .find_map(|(i, s)| (s.is_none() && i % 2 == other_team).then_some(i))
+            .or_else(|| (0..max_slots).find(|i| i % 2 == other_team))
+            .unwrap_or(my_idx)
+    };
+
+    if dest_idx != my_idx {
+        room.slots.swap(my_idx, dest_idx);
+        let ts = room.team_size;
+        for idx in [my_idx, dest_idx] {
+            if let Some(Some(f)) = room.slots.get_mut(idx) {
+                let s = u8::try_from(idx).unwrap_or(0);
+                f.view.slot = s;
+                f.view.team = s % 2;
+                f.view.x = default_x_for(ts, s);
+            }
+        }
+        room.sync_fighter_skill_mirrors();
+        room.seq = room.seq.saturating_add(1);
+        room.last_activity = Instant::now();
+        let snap = room.snapshot();
+        room.broadcast(&NemEvent::State {
+            state: snap.clone(),
+        });
+        let new_slot = u8::try_from(dest_idx).unwrap_or(my_slot);
+        return Json(serde_json::json!({
+            "ok": true,
+            "slot": new_slot,
+            "team": new_slot % 2,
+            "state": snap,
+        }));
+    }
+
+    let snap = room.snapshot();
+    Json(serde_json::json!({
+        "ok": true,
+        "slot": my_slot,
+        "team": my_team,
+        "state": snap,
+    }))
+}
+
+/// `POST /nemda/room/start` — host starts the match once all slots are filled.
+#[allow(clippy::significant_drop_tightening)]
+pub async fn room_start(
+    State(state): State<AppState>,
+    Json(req): Json<TokenReq>,
+) -> Json<serde_json::Value> {
+    let mut rooms = state
+        .nem_rooms
+        .rooms
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let Some(room) = rooms.get_mut(&req.room_id) else {
+        return err_json("Phòng không tồn tại");
+    };
+    if room.slot_for_token(&req.token).is_none() {
+        return err_json("Phiên chơi không hợp lệ");
+    }
+    if room.host_token != req.token {
+        return err_json("Chỉ chủ phòng mới có thể bấm Bắt đầu!");
+    }
+    if room.phase == "playing" {
+        return Json(serde_json::json!({ "ok": true }));
+    }
+    if !room.is_full() {
+        let max_p = room.team_size.saturating_mul(2);
+        return err_json(format!("Cần đủ {max_p} người chơi mới có thể bắt đầu!"));
+    }
+
+    room.phase = "playing".to_string();
+    room.turn_slot = 0;
+    room.wind = random_wind(false);
+    room.winner_team = None;
+    room.reset_round_fighters();
+    room.seq = room.seq.saturating_add(1);
+    room.last_activity = Instant::now();
+
+    let snap = room.snapshot();
+    room.broadcast(&NemEvent::State { state: snap });
+    Json(serde_json::json!({ "ok": true }))
+}
+
+/// `POST /nemda/room/wait` — host returns finished room to waiting lobby to reshuffle teams.
+#[allow(clippy::significant_drop_tightening)]
+pub async fn room_back_to_wait(
+    State(state): State<AppState>,
+    Json(req): Json<TokenReq>,
+) -> Json<serde_json::Value> {
+    let mut rooms = state
+        .nem_rooms
+        .rooms
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let Some(room) = rooms.get_mut(&req.room_id) else {
+        return err_json("Phòng không tồn tại");
+    };
+    if room.slot_for_token(&req.token).is_none() {
+        return err_json("Phiên chơi không hợp lệ");
+    }
+    if room.host_token != req.token {
+        return err_json("Chỉ chủ phòng mới có thể mở lại phòng chờ đổi đội!");
+    }
+    room.phase = "waiting".to_string();
+    room.winner_team = None;
+    room.seq = room.seq.saturating_add(1);
+    room.last_activity = Instant::now();
+    let snap = room.snapshot();
+    room.broadcast(&NemEvent::State { state: snap });
+    Json(serde_json::json!({ "ok": true }))
 }
 
 /// `GET /nemda/events?room=...&token=...` — live SSE stream for LAN room events.
@@ -1766,6 +1950,11 @@ pub async fn room_leave(
             .get_mut(usize::from(slot))
             .and_then(Option::take)
             .map_or_else(String::new, |p| p.view.name);
+        if room.host_token == req.token {
+            if let Some(next_host) = room.slots.iter().flatten().next() {
+                room.host_token = next_host.token.clone();
+            }
+        }
         room.phase = "waiting".to_string();
         room.winner_team = None;
         room.seq = room.seq.saturating_add(1);
@@ -1857,5 +2046,131 @@ mod tests {
         assert!((clamp_x_for_team(0, 999.0) - LEFT_MAX_X).abs() < f64::EPSILON);
         assert!((clamp_x_for_team(1, 0.0) - RIGHT_MIN_X).abs() < f64::EPSILON);
         assert!((clamp_x_for_team(1, 1500.0) - RIGHT_MAX_X).abs() < f64::EPSILON);
+    }
+
+    #[tokio::test]
+    async fn room_2v2_supports_team_switch_swap_and_host_start() {
+        let state = AppState {
+            nem_rooms: std::sync::Arc::new(NemRoomManager::new()),
+        };
+
+        // 1. Host creates a 2v2 room -> slot 0, team 0
+        let Json(c1) = room_create(
+            State(state.clone()),
+            Json(CreateRoomReq {
+                room_id: "teamtest".to_string(),
+                name: "Host".to_string(),
+                team_size: 2,
+                animal: "nemo".to_string(),
+                weapon: "bone".to_string(),
+                outfit: "default".to_string(),
+            }),
+        )
+        .await;
+        assert_eq!(c1["ok"], true);
+        let t1 = c1["token"].as_str().unwrap().to_string();
+        assert_eq!(c1["slot"], 0);
+        assert_eq!(c1["team"], 0);
+
+        // 2. Player 2 joins -> gets slot 1 (team 1), then switches to slot 2 (team 0, same team as Host!)
+        let Json(j2) = room_join(
+            State(state.clone()),
+            Json(JoinRoomReq {
+                room_id: "teamtest".to_string(),
+                name: "P2".to_string(),
+                animal: "coco".to_string(),
+                weapon: "gold".to_string(),
+                outfit: "default".to_string(),
+                preferred_team: None,
+            }),
+        )
+        .await;
+        assert_eq!(j2["ok"], true);
+        let t2 = j2["token"].as_str().unwrap().to_string();
+        assert_eq!(j2["slot"], 1);
+
+        let Json(sw) = room_switch_slot(
+            State(state.clone()),
+            Json(SwitchSlotReq {
+                room_id: "teamtest".to_string(),
+                token: t2.clone(),
+                target_slot: Some(2),
+            }),
+        )
+        .await;
+        assert_eq!(sw["ok"], true);
+        assert_eq!(sw["slot"], 2);
+        assert_eq!(sw["team"], 0);
+
+        // 3. Players 3 and 4 join -> fill slots 1 and 3 (both team 1). Room stays in waiting phase!
+        let Json(j3) = room_join(
+            State(state.clone()),
+            Json(JoinRoomReq {
+                room_id: "teamtest".to_string(),
+                name: "P3".to_string(),
+                animal: "harry".to_string(),
+                weapon: "duck".to_string(),
+                outfit: "default".to_string(),
+                preferred_team: None,
+            }),
+        )
+        .await;
+        let t3 = j3["token"].as_str().unwrap().to_string();
+        assert_eq!(j3["slot"], 1);
+        assert_eq!(j3["team"], 1);
+
+        let Json(j4) = room_join(
+            State(state.clone()),
+            Json(JoinRoomReq {
+                room_id: "teamtest".to_string(),
+                name: "P4".to_string(),
+                animal: "bacon".to_string(),
+                weapon: "pan".to_string(),
+                outfit: "default".to_string(),
+                preferred_team: None,
+            }),
+        )
+        .await;
+        assert_eq!(j4["slot"], 3);
+        assert_eq!(j4["team"], 1);
+        assert_eq!(j4["state"]["phase"], "waiting");
+
+        // 4. P3 swaps with P2 (slot 1 <-> slot 2)
+        let Json(sw2) = room_switch_slot(
+            State(state.clone()),
+            Json(SwitchSlotReq {
+                room_id: "teamtest".to_string(),
+                token: t3.clone(),
+                target_slot: Some(2),
+            }),
+        )
+        .await;
+        assert_eq!(sw2["ok"], true);
+        assert_eq!(sw2["slot"], 2);
+        assert_eq!(sw2["team"], 0);
+        assert_eq!(sw2["state"]["fighters"][1]["name"], "P2");
+        assert_eq!(sw2["state"]["fighters"][2]["name"], "P3");
+
+        // 5. Non-host cannot start match
+        let Json(bad_start) = room_start(
+            State(state.clone()),
+            Json(TokenReq {
+                room_id: "teamtest".to_string(),
+                token: t2,
+            }),
+        )
+        .await;
+        assert_eq!(bad_start["ok"], false);
+
+        // 6. Host starts match -> transitions to playing
+        let Json(good_start) = room_start(
+            State(state.clone()),
+            Json(TokenReq {
+                room_id: "teamtest".to_string(),
+                token: t1,
+            }),
+        )
+        .await;
+        assert_eq!(good_start["ok"], true);
     }
 }

@@ -173,14 +173,21 @@
         <div class="nd-stage-wrap">
           <canvas id="nd-canvas" width="960" height="520" title="Giữ chuột trái trên sàn đấu (hoặc phím Space) để gồng lực &amp; nhả để ném!"></canvas>
 
-          <!-- Waiting for LAN players overlay -->
+          <!-- Waiting for LAN players overlay (Team Picker + Host Start) -->
           <div id="nd-waiting-overlay" class="nd-overlay is-hidden">
-            <div class="nd-overlay-card">
-              <div class="nd-overlay-icon">📡</div>
-              <h2 id="nd-wait-title">Đang chờ người chơi vào phòng…</h2>
-              <p>Gửi link trang web và mã phòng <strong id="nd-wait-room-code">---</strong> cho bạn bè cùng vào chơi!</p>
-              <div id="nd-wait-roster" class="nd-wait-roster"></div>
-              <button type="button" id="btn-wait-cancel" class="nd-cta nd-cta-orange">← Quay về sảnh</button>
+            <div class="nd-overlay-card nd-wait-card">
+              <div class="nd-wait-header">
+                <div class="nd-overlay-icon nd-wait-icon">⚔️</div>
+                <div class="nd-wait-head-text">
+                  <h2 id="nd-wait-title">Đang chờ người chơi vào phòng…</h2>
+                  <p>Mã phòng <strong id="nd-wait-room-code">---</strong> · Bấm vào ô trống để chọn đội hoặc <strong>⇄</strong> để đổi chỗ!</p>
+                </div>
+              </div>
+              <div id="nd-wait-roster" class="nd-wait-teams"></div>
+              <div class="nd-overlay-btns">
+                <button type="button" id="btn-wait-start" class="nd-cta nd-cta-green" disabled>⏳ Chờ đủ người…</button>
+                <button type="button" id="btn-wait-cancel" class="nd-cta nd-cta-orange">← Về sảnh</button>
+              </div>
             </div>
           </div>
 
@@ -193,6 +200,7 @@
               <div id="nd-finish-awards" class="nd-finish-awards"></div>
               <div class="nd-overlay-btns">
                 <button type="button" id="btn-finish-rematch" class="nd-cta nd-cta-green">🔄 Đấu ván mới</button>
+                <button type="button" id="btn-finish-switch-team" class="nd-cta nd-cta-orange is-hidden">🔀 Đổi đội</button>
                 <button type="button" id="btn-finish-lobby" class="nd-cta nd-cta-blue">🏠 Về sảnh</button>
               </div>
             </div>

@@ -2071,6 +2071,8 @@
     // LAN info
     roomId: "",
     token: "",
+    myPlayerId: "",
+    hostId: "",
     mySlot: 0,
     myTeam: 0,
     es: null,
@@ -2818,13 +2820,158 @@
       game.mode = "lan";
       game.roomId = data.room_id;
       game.token = data.token;
+      game.myPlayerId = data.player_id || "";
       game.mySlot = data.slot;
       game.myTeam = data.team;
-      applyLanState(data.state);
       enterArena();
+      applyLanState(data.state);
       openLanSse();
     } catch (_) {
       showToast("Lỗi kết nối server LAN!");
+    }
+  }
+
+  async function switchLanSlot(targetSlot) {
+    if (game.mode !== "lan" || game.phase !== "waiting") return;
+    try {
+      const res = await fetch(`${API_BASE}/nemda/room/slot`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          room_id: game.roomId,
+          token: game.token,
+          target_slot: targetSlot,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showToast(data.error || "Không thể đổi đội!");
+        return;
+      }
+      playSfx("click");
+      if (data.state) applyLanState(data.state);
+    } catch (_) {
+      showToast("Lỗi kết nối khi đổi đội!");
+    }
+  }
+
+  async function startLanMatch() {
+    if (game.mode !== "lan" || game.phase !== "waiting") return;
+    try {
+      const res = await fetch(`${API_BASE}/nemda/room/start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ room_id: game.roomId, token: game.token }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showToast(data.error || "Không thể bắt đầu trận đấu!");
+      }
+    } catch (_) {
+      showToast("Lỗi kết nối khi bắt đầu trận!");
+    }
+  }
+
+  async function backToLanWait() {
+    if (game.mode !== "lan") return;
+    try {
+      const res = await fetch(`${API_BASE}/nemda/room/wait`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ room_id: game.roomId, token: game.token }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showToast(data.error || "Không thể mở lại phòng chờ!");
+      }
+    } catch (_) {
+      showToast("Lỗi kết nối server!");
+    }
+  }
+
+  function renderWaitingRoom() {
+    const joined = game.fighters.filter(Boolean);
+    const maxP = game.teamSize * 2;
+    const isFull = joined.length >= maxP;
+    const isHost = !!(game.myPlayerId && game.hostId && game.myPlayerId === game.hostId);
+
+    $("nd-wait-title").textContent = isFull
+      ? `✅ Đã đủ ${maxP}/${maxP} thú cưng — Chọn đội & Bắt đầu!`
+      : `Phòng chờ ${game.teamSize}v${game.teamSize} · Đang chờ (${joined.length}/${maxP})…`;
+    $("nd-wait-room-code").textContent = game.roomId;
+
+    const slotLabel = (slotIdx) => {
+      if (game.teamSize <= 1) return slotIdx === 0 ? "Đội Trái" : "Đội Phải";
+      if (slotIdx === 0) return "Vị trí Sau";
+      if (slotIdx === 2) return "Vị trí Trước";
+      if (slotIdx === 1) return "Vị trí Trước";
+      return "Vị trí Sau";
+    };
+
+    const teamCols = [
+      { team: 0, title: "🔵 ĐỘI TRÁI", cls: "is-left", slots: game.teamSize >= 2 ? [0, 2] : [0] },
+      { team: 1, title: "🔴 ĐỘI PHẢI", cls: "is-right", slots: game.teamSize >= 2 ? [1, 3] : [1] },
+    ];
+
+    const rosterEl = $("nd-wait-roster");
+    rosterEl.innerHTML = "";
+    for (const col of teamCols) {
+      const colEl = document.createElement("div");
+      colEl.className = `nd-wait-col ${col.cls}`;
+      const teamCount = col.slots.filter((s) => !!game.fighters[s]).length;
+      colEl.innerHTML = `<div class="nd-wait-col-head"><span>${col.title}</span><span>${teamCount}/${col.slots.length}</span></div>`;
+
+      for (const sIdx of col.slots) {
+        const f = game.fighters[sIdx];
+        if (f) {
+          const isMe = !!(game.myPlayerId && f.id === game.myPlayerId);
+          const isSlotHost = !!(game.hostId && f.id === game.hostId);
+          const animal = getAnimal(f.animal);
+          const weapon = getWeapon(f.weapon);
+          const card = document.createElement("div");
+          card.className = `nd-wait-slot${isMe ? " is-me" : ""}`;
+          card.innerHTML = `
+            <img class="nd-wait-avatar" src="${getAnimalPortrait(f.animal)}" alt="${escapeHtml(animal.name)}">
+            <div class="nd-wait-info">
+              <div class="nd-wait-name">${isSlotHost ? "👑 " : ""}${escapeHtml(f.name)}${isMe ? " (Bạn)" : ""}</div>
+              <div class="nd-wait-sub">${escapeHtml(animal.name)} · ${escapeHtml(weapon.icon)} ${escapeHtml(weapon.name)} · ${slotLabel(sIdx)}</div>
+            </div>
+          `;
+          if (!isMe) {
+            const swapBtn = document.createElement("button");
+            swapBtn.type = "button";
+            swapBtn.className = "nd-wait-swap-btn";
+            swapBtn.textContent = "⇄ Đổi chỗ";
+            swapBtn.title = `Đổi vị trí với ${f.name}`;
+            swapBtn.addEventListener("click", () => switchLanSlot(sIdx));
+            card.appendChild(swapBtn);
+          }
+          colEl.appendChild(card);
+        } else {
+          const emptyBtn = document.createElement("button");
+          emptyBtn.type = "button";
+          emptyBtn.className = "nd-wait-slot is-empty";
+          emptyBtn.textContent = `+ Vào ${col.team === 0 ? "Đội Trái" : "Đội Phải"} (${slotLabel(sIdx)})`;
+          emptyBtn.addEventListener("click", () => switchLanSlot(sIdx));
+          colEl.appendChild(emptyBtn);
+        }
+      }
+      rosterEl.appendChild(colEl);
+    }
+
+    const startBtn = $("btn-wait-start");
+    if (startBtn) {
+      if (isHost) {
+        startBtn.disabled = !isFull;
+        startBtn.textContent = isFull
+          ? "▶ BẮT ĐẦU TRẬN ĐẤU!"
+          : `⏳ Chờ đủ người (${joined.length}/${maxP})…`;
+      } else {
+        startBtn.disabled = true;
+        startBtn.textContent = isFull
+          ? "⏳ Chờ chủ phòng bấm Bắt đầu…"
+          : `⏳ Chờ đủ người (${joined.length}/${maxP})…`;
+      }
     }
   }
 
@@ -2833,6 +2980,7 @@
     const wasSudden = game.suddenDeath;
     game.teamSize = st.team_size || 1;
     game.phase = st.phase;
+    game.hostId = st.host_id || "";
     game.turnSlot = st.turn_slot;
     game.wind = st.wind;
     game.round = st.round;
@@ -2854,10 +3002,10 @@
       spawnSkillBanner("🔥 GIỜ TỬ THẦN! SÁT THƯƠNG ×1.5!!", "#fef08a", "#991b1b");
     }
 
-    const prevMap = new Map(game.fighters.filter(Boolean).map((f) => [f.slot, f]));
+    const prevMap = new Map(game.fighters.filter(Boolean).map((f) => [f.id || f.slot, f]));
     game.fighters = (st.fighters || []).map((fv) => {
       if (!fv) return null;
-      const old = prevMap.get(fv.slot);
+      const old = prevMap.get(fv.id || fv.slot);
       return {
         ...fv,
         isBot: false,
@@ -2870,15 +3018,17 @@
       };
     });
 
+    if (game.myPlayerId) {
+      const me = game.fighters.find((f) => f && f.id === game.myPlayerId);
+      if (me) {
+        game.mySlot = me.slot;
+        game.myTeam = me.team;
+      }
+    }
+
     $("nd-room-badge").textContent = `🌐 ${game.teamSize}v${game.teamSize} · Phòng ${game.roomId}`;
     if (game.phase === "waiting") {
-      const joined = game.fighters.filter(Boolean);
-      const maxP = game.teamSize * 2;
-      $("nd-wait-title").textContent = `Đang chờ đủ ${maxP} thú cưng (${joined.length}/${maxP})…`;
-      $("nd-wait-room-code").textContent = game.roomId;
-      $("nd-wait-roster").innerHTML = joined
-        .map((f) => `<span class="nd-wait-chip">${f.team === 0 ? "🔵 Trái" : "🔴 Phải"}: ${escapeHtml(f.name)} (${getAnimal(f.animal).name})</span>`)
-        .join("");
+      renderWaitingRoom();
       $("nd-waiting-overlay").classList.remove("is-hidden");
     } else {
       $("nd-waiting-overlay").classList.add("is-hidden");
@@ -3410,6 +3560,12 @@
           </div>
         </div>
       `).join("");
+    }
+
+    const switchTeamBtn = $("btn-finish-switch-team");
+    if (switchTeamBtn) {
+      const canSwitch = game.mode === "lan" && game.myPlayerId && game.myPlayerId === game.hostId;
+      switchTeamBtn.classList.toggle("is-hidden", !canSwitch);
     }
 
     $("nd-finish-overlay").classList.remove("is-hidden");
@@ -4848,13 +5004,19 @@
       }).catch(() => {});
     }
     closeSse();
+    game.roomId = "";
+    game.token = "";
+    game.myPlayerId = "";
+    game.hostId = "";
     elArena.classList.add("is-hidden");
     elLobby.classList.remove("is-hidden");
     if (selectedMode === "lan") refreshLanRooms();
   };
 
   $("btn-back-lobby").addEventListener("click", leaveToLobby);
+  $("btn-wait-start").addEventListener("click", startLanMatch);
   $("btn-wait-cancel").addEventListener("click", leaveToLobby);
+  $("btn-finish-switch-team").addEventListener("click", backToLanWait);
   $("btn-finish-lobby").addEventListener("click", leaveToLobby);
 
   const doRematch = () => {

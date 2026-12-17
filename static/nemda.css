@@ -1663,21 +1663,186 @@ body {
 .nd-overlay-card p { margin: 0; font-size: 0.88rem; color: #cbd5e1; }
 .nd-overlay-card code { background: rgba(255, 255, 255, 0.12); padding: 0.1rem 0.35rem; border-radius: 4px; color: #fde047; }
 
-.nd-wait-roster {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.42rem;
+.nd-wait-card {
+  width: min(640px, 96%);
+  max-height: 94%;
+  overflow-y: auto;
+  padding: 1.05rem 1.25rem;
+  gap: 0.72rem;
 }
 
-.nd-wait-chip {
-  padding: 0.28rem 0.7rem;
-  border-radius: 999px;
-  background: rgba(251, 191, 36, 0.16);
-  border: 1.5px solid rgba(251, 191, 36, 0.6);
-  font-size: 0.78rem;
+.nd-wait-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+}
+
+.nd-wait-icon {
+  font-size: 2.2rem;
+  flex-shrink: 0;
+}
+
+.nd-wait-head-text {
+  min-width: 0;
+}
+
+.nd-wait-head-text h2 {
+  font-size: 1.18rem;
+  line-height: 1.25;
+}
+
+.nd-wait-head-text p {
+  font-size: 0.8rem;
+  margin-top: 0.15rem;
+}
+
+.nd-wait-teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.nd-wait-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  padding: 0.65rem;
+  border-radius: 0.95rem;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+}
+
+.nd-wait-col.is-left {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(180deg, rgba(14, 116, 144, 0.22), rgba(15, 23, 42, 0.78));
+}
+
+.nd-wait-col.is-right {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: linear-gradient(180deg, rgba(185, 28, 28, 0.22), rgba(15, 23, 42, 0.78));
+}
+
+.nd-wait-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0 0.15rem 0.2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nd-wait-col.is-left .nd-wait-col-head { color: #7dd3fc; }
+.nd-wait-col.is-right .nd-wait-col-head { color: #fca5a5; }
+
+.nd-wait-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.52rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.72rem;
+  background: rgba(30, 41, 59, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.nd-wait-slot.is-me {
+  border-color: #fde047;
+  background: rgba(250, 204, 21, 0.14);
+  box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.35);
+}
+
+.nd-wait-slot.is-empty {
+  justify-content: center;
+  cursor: pointer;
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-size: 0.8rem;
   font-weight: 800;
+  min-height: 52px;
+  font-family: inherit;
+}
+
+.nd-wait-slot.is-empty:hover {
+  transform: translateY(-1px);
+  border-color: #fde047;
+  background: rgba(253, 224, 71, 0.14);
   color: #fef08a;
+}
+
+.nd-wait-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+}
+
+.nd-wait-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.nd-wait-name {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nd-wait-sub {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nd-wait-swap-btn {
+  padding: 0.28rem 0.5rem;
+  border-radius: 0.55rem;
+  border: 1.5px solid rgba(251, 191, 36, 0.6);
+  background: rgba(251, 191, 36, 0.16);
+  color: #fef08a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-family: inherit;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.nd-wait-swap-btn:hover {
+  background: rgba(251, 191, 36, 0.32);
+  transform: scale(1.04);
+}
+
+.nd-overlay-btns .nd-cta:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.25);
+  transform: none;
+}
+
+@media (max-width: 560px) {
+  .nd-wait-teams {
+    grid-template-columns: 1fr;
+  }
 }
 
 .nd-overlay-btns {
