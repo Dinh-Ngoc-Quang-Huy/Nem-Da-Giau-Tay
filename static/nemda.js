@@ -146,7 +146,7 @@
   const BG_IMG = new Image();
   BG_IMG.src = "static/nemda/bg_schoolyard.jpg";
 
-  const SPRITE_VER = "v22";
+  const SPRITE_VER = "v23";
   const ANIMAL_SPRITES = {};
   for (const a of ANIMALS) {
     const img = new Image();
