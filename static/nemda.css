@@ -2124,7 +2124,7 @@ body {
     padding: 0.45rem max(0.75rem, env(safe-area-inset-left)) 0.6rem max(0.75rem, env(safe-area-inset-right));
   }
   .nd-stage-shell {
-    padding: 0 max(4px, env(safe-area-inset-left)) 0 max(4px, env(safe-area-inset-right));
+    padding: 2px max(4px, env(safe-area-inset-left)) 50px max(4px, env(safe-area-inset-right));
   }
   .nd-stage-wrap {
     height: 100%;

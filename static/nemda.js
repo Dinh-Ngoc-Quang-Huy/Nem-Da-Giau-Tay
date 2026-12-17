@@ -1985,12 +1985,22 @@
   // One-tap Fullscreen + Landscape orientation lock on mobile browsers
   const btnArenaFs = $("btn-arena-fs");
   if (btnArenaFs) {
+    const isStandalonePwa =
+      window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    if (isStandalonePwa) {
+      btnArenaFs.classList.add("is-hidden");
+    }
     btnArenaFs.addEventListener("click", async () => {
       try {
         const root = document.documentElement;
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (!req) {
+          showToast("📱 iPhone Safari chặn nút Toàn màn hình — hãy bấm Chia sẻ (⬆️) → 'Thêm vào MH chính' rồi mở app để chơi full 100% nhé!", 5200);
+          return;
+        }
         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-          const req = root.requestFullscreen || root.webkitRequestFullscreen;
-          if (req) await req.call(root);
+          await req.call(root);
           if (screen.orientation && screen.orientation.lock) {
             screen.orientation.lock("landscape").catch(() => {});
           }
@@ -1999,18 +2009,18 @@
           if (ex) await ex.call(document);
         }
       } catch (_) {
-        showToast("Hãy xoay ngang điện thoại để chơi toàn màn hình!");
+        showToast("📱 Hãy bấm Chia sẻ (⬆️) → 'Thêm vào MH chính' để chơi toàn màn hình trên điện thoại!", 4500);
       }
       setTimeout(syncViewportLayout, 120);
     });
   }
 
   let toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, duration = 2600) {
     elToast.textContent = msg;
     elToast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => elToast.classList.remove("show"), 2600);
+    toastTimer = setTimeout(() => elToast.classList.remove("show"), duration);
   }
 
   function syncSoundButtons() {
