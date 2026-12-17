@@ -146,7 +146,7 @@
   const BG_IMG = new Image();
   BG_IMG.src = "static/nemda/bg_schoolyard.jpg";
 
-  const SPRITE_VER = "v23";
+  const SPRITE_VER = "v24";
   const ANIMAL_SPRITES = {};
   for (const a of ANIMALS) {
     const img = new Image();
@@ -510,241 +510,8 @@
   // ---------------------------------------------------------------------------
   const portraitCache = {};
 
-  function drawAnimalOutfit(ctx, outfit, a, time) {
-    if (!outfit || outfit === "default") return;
-    const hd = (a && a.head) || { fx: 6, fy: -90, fw: 26, cx: 0, cy: -68 };
-    const hx = hd.fx || 0;
-    const hy = hd.fy || -90;
-    const hw = (hd.fw || 26) / 2;
-    const t = time || 0;
-
-    ctx.save();
-    ctx.shadowColor = "rgba(15, 23, 42, 0.35)";
-    ctx.shadowBlur = 4;
-    ctx.shadowOffsetY = 2;
-
-    if (outfit === "crown") {
-      // Golden Party Animals winner crown perched atop head!
-      const cy = hy - 5;
-      const g = ctx.createLinearGradient(hx, cy - 16, hx, cy + 4);
-      g.addColorStop(0, "#fef08a");
-      g.addColorStop(0.5, "#f59e0b");
-      g.addColorStop(1, "#b45309");
-      ctx.fillStyle = g;
-      ctx.strokeStyle = "#78350f";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(hx - 14, cy + 3);
-      ctx.lineTo(hx - 17, cy - 12);
-      ctx.lineTo(hx - 7, cy - 5);
-      ctx.lineTo(hx, cy - 16);
-      ctx.lineTo(hx + 7, cy - 5);
-      ctx.lineTo(hx + 17, cy - 12);
-      ctx.lineTo(hx + 14, cy + 3);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#ef4444";
-      ctx.beginPath(); ctx.arc(hx, cy - 2, 2.6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#38bdf8";
-      ctx.beginPath(); ctx.arc(hx - 8, cy - 1.5, 2.0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(hx + 8, cy - 1.5, 2.0, 0, Math.PI * 2); ctx.fill();
-    } else if (outfit === "cowboy") {
-      // Iconic Cowboy Hat + Red Bandana + Star Belt
-      const cy = hy - 2;
-      const brimG = ctx.createLinearGradient(hx, cy - 4, hx, cy + 6);
-      brimG.addColorStop(0, "#92400e");
-      brimG.addColorStop(1, "#451a03");
-      ctx.fillStyle = brimG;
-      ctx.beginPath();
-      ctx.ellipse(hx, cy + 1, hw + 13, 6.2, -0.05, 0, Math.PI * 2);
-      ctx.fill();
-      const crG = ctx.createLinearGradient(hx, cy - 17, hx, cy + 1);
-      crG.addColorStop(0, "#b45309");
-      crG.addColorStop(1, "#78350f");
-      ctx.fillStyle = crG;
-      ctx.beginPath();
-      ctx.moveTo(hx - 14, cy + 1);
-      ctx.quadraticCurveTo(hx - 12, cy - 16, hx - 4, cy - 14);
-      ctx.quadraticCurveTo(hx, cy - 11, hx + 4, cy - 14);
-      ctx.quadraticCurveTo(hx + 12, cy - 16, hx + 14, cy + 1);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath();
-      ctx.arc(hx + 2, cy - 6, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#dc2626";
-      ctx.strokeStyle = "#7f1d1d";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(hx - 18, -54);
-      ctx.quadraticCurveTo(hx, -49, hx + 18, -54);
-      ctx.lineTo(hx + 6, -38);
-      ctx.lineTo(hx - 10, -45);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#78350f";
-      ctx.beginPath();
-      ctx.roundRect(hx - 21, -22, 42, 7.5, 3);
-      ctx.fill();
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath();
-      ctx.roundRect(hx - 2, -23.5, 11, 10.5, 2.5);
-      ctx.fill();
-    } else if (outfit === "wuxia") {
-      // Wuxia Conical Bamboo Hat + Red Flowing Scarf + Martial Belt
-      const cy = hy + 1;
-      const hatG = ctx.createLinearGradient(hx, cy - 18, hx, cy + 4);
-      hatG.addColorStop(0, "#fef3c7");
-      hatG.addColorStop(0.55, "#d97706");
-      hatG.addColorStop(1, "#92400e");
-      ctx.fillStyle = hatG;
-      ctx.strokeStyle = "#78350f";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(hx - hw - 17, cy + 3);
-      ctx.quadraticCurveTo(hx, cy - 22, hx + hw + 17, cy + 3);
-      ctx.quadraticCurveTo(hx, cy + 8, hx - hw - 17, cy + 3);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(120, 53, 15, 0.45)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(hx - hw - 6, cy - 2);
-      ctx.quadraticCurveTo(hx, cy + 3, hx + hw + 6, cy - 2);
-      ctx.stroke();
-      const wave = Math.sin(t * 6.0) * 3.5;
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath();
-      ctx.moveTo(hx - 18, -53);
-      ctx.quadraticCurveTo(hx - 30, -56 + wave * 0.5, hx - 39, -46 + wave);
-      ctx.lineTo(hx - 35, -39 + wave);
-      ctx.quadraticCurveTo(hx - 26, -47 + wave * 0.5, hx - 16, -47);
-      ctx.closePath();
-      ctx.fill();
-      const scG = ctx.createLinearGradient(hx - 20, -56, hx + 20, -45);
-      scG.addColorStop(0, "#b91c1c");
-      scG.addColorStop(0.5, "#ef4444");
-      scG.addColorStop(1, "#b91c1c");
-      ctx.fillStyle = scG;
-      ctx.beginPath();
-      ctx.roundRect(hx - 20, -55, 40, 10, 5);
-      ctx.fill();
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.roundRect(hx - 21, -24, 42, 7.5, 3);
-      ctx.fill();
-      ctx.fillStyle = "#34d399";
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(hx + 2, -20.2, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else if (outfit === "melon") {
-      // Green Watermelon Helmet!
-      const cy = hy + 5;
-      const r = hw + 6;
-      const mG = ctx.createRadialGradient(hx - 4, cy - 10, 2, hx, cy - 4, r + 4);
-      mG.addColorStop(0, "#4ade80");
-      mG.addColorStop(0.6, "#16a34a");
-      mG.addColorStop(1, "#14532d");
-      ctx.fillStyle = mG;
-      ctx.strokeStyle = "#14532d";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(hx, cy, r, Math.PI, 0, false);
-      ctx.quadraticCurveTo(hx, cy + 5, hx - r, cy);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(20, 83, 45, 0.55)";
-      ctx.lineWidth = 2.2;
-      for (const sx of [-0.55, 0, 0.55]) {
-        ctx.beginPath();
-        ctx.moveTo(hx, cy - r + 1);
-        ctx.quadraticCurveTo(hx + sx * r * 1.1, cy - r * 0.45, hx + sx * r, cy + 1);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = "#15803d";
-      ctx.lineWidth = 2.6;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(hx, cy - r);
-      ctx.quadraticCurveTo(hx + 3, cy - r - 6, hx + 7, cy - r - 4);
-      ctx.stroke();
-    } else if (outfit === "cool") {
-      // Cool Aviator Sunglasses + Gold Chain!
-      const sy = (hd.cy || -68) - 5;
-      const sx = hx + 3;
-      ctx.fillStyle = "#0f172a";
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(sx - 15, sy - 5, 13, 9.5, 4);
-      ctx.roundRect(sx + 2, sy - 5, 13, 9.5, 4);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(sx - 2, sy - 2);
-      ctx.lineTo(sx + 2, sy - 2);
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(sx - 12, sy - 3); ctx.lineTo(sx - 8, sy + 2);
-      ctx.moveTo(sx + 5, sy - 3);  ctx.lineTo(sx + 9, sy + 2);
-      ctx.stroke();
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.arc(hx + 1, -55, 14, 0.25, Math.PI - 0.25);
-      ctx.stroke();
-      ctx.fillStyle = "#fde047";
-      ctx.strokeStyle = "#b45309";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(hx + 1, -40, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else if (outfit === "bowtie") {
-      // Mini Top Hat + Purple Bowtie!
-      const cy = hy - 2;
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.ellipse(hx, cy, hw + 5, 4.2, -0.08, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.roundRect(hx - 11, cy - 17, 22, 17, 3);
-      ctx.fill();
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(hx - 11, cy - 5, 22, 3.5);
-      const by = -51;
-      ctx.fillStyle = "#7c3aed";
-      ctx.strokeStyle = "#4c1d95";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(hx + 1, by);
-      ctx.lineTo(hx - 10, by - 5.5);
-      ctx.lineTo(hx - 10, by + 5.5);
-      ctx.closePath();
-      ctx.moveTo(hx + 1, by);
-      ctx.lineTo(hx + 12, by - 5.5);
-      ctx.lineTo(hx + 12, by + 5.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#a78bfa";
-      ctx.beginPath();
-      ctx.arc(hx + 1, by, 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.restore();
+  function drawAnimalOutfit(_ctx, _outfit, _a, _time) {
+    // Outfits disabled — keep pure 3D character renders clean
   }
 
   function drawAnimalHead(ctx, a, mood, injured, time) {
@@ -2392,8 +2159,7 @@
     });
     const a = getAnimal(selectedAnimal);
     const w = getWeapon(selectedWeapon);
-    const o = getOutfit(selectedOutfit);
-    $("nd-selected-animal-badge").textContent = `${a.full} · ${w.name} · ${o.icon} ${o.name}`;
+    $("nd-selected-animal-badge").textContent = `${a.full} · ${w.name}`;
     const heroTitle = $("nd-hero-title");
     if (heroTitle) heroTitle.textContent = a.full;
     const heroWpn = $("nd-hero-weapon-tag");
@@ -2837,18 +2603,15 @@
     return [primaryId, ...pool.slice(0, count - 1)];
   }
 
-  function makeFighter(slot, teamSize, name, animalId, weaponId, isBot, outfitId) {
+  function makeFighter(slot, teamSize, name, animalId, weaponId, isBot) {
     const a = getAnimal(animalId);
-    const botSkin = isBot && Math.random() < 0.65
-      ? OUTFITS[1 + Math.floor(Math.random() * (OUTFITS.length - 1))].id
-      : "default";
     return {
       slot,
       team: slot % 2,
       name,
       animal: a.id,
       weapon: weaponId || a.weapon,
-      outfit: outfitId || botSkin,
+      outfit: "default",
       x: defaultXFor(teamSize, slot),
       hp: MAX_HP,
       skills: makeTeamSkills(teamSize),
