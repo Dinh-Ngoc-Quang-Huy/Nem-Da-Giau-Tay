@@ -146,7 +146,7 @@
   const BG_IMG = new Image();
   BG_IMG.src = "static/nemda/bg_schoolyard.jpg";
 
-  const SPRITE_VER = "v24";
+  const SPRITE_VER = "v25";
   const ANIMAL_SPRITES = {};
   for (const a of ANIMALS) {
     const img = new Image();
@@ -1006,9 +1006,15 @@
   }
 
   function stepSpring(val, vel, target, stiffness, damping, dt) {
-    const force = (target - val) * stiffness - vel * damping;
-    const nextVel = vel + force * dt;
-    return [val + nextVel * dt, nextVel];
+    // Fixed small sub-steps keep the motion identical and jitter-free at any frame rate;
+    // the extra damping trims the springy wobble without making poses sluggish.
+    const steps = Math.max(1, Math.ceil(dt * 240));
+    const h = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      vel += ((target - val) * stiffness - vel * damping * 1.25) * h;
+      val += vel * h;
+    }
+    return [val, vel];
   }
 
   function impulseFighterThrow(f, angleDeg, power) {

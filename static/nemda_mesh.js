@@ -1,38 +1,38 @@
 // =============================================================================
 // nemda_mesh.js — WebGL 2D Skeletal Mesh Deformer (Spine2D / Live2D style)
-// Deforms the 10 official HD Party Animals PNG renders with 6 soft-skinned bones:
-//   torso, head, nearArm (2-segment shoulder+elbow), farArm, backLeg, frontLeg
+// Deforms the 10 official HD Party Animals PNG renders with soft-skinned bones:
+//   torso, head, backLeg, frontLeg (arms are part of the body; the weapon swings separately)
 // Zero external dependencies, 60fps HiDPI offscreen WebGL1 compositing.
 // =============================================================================
 (function () {
   "use strict";
 
-  // Measured per-species anatomical pivots (normalized UV: u left->right, v top->bottom)
-  // nearEdge / farEdge sit cleanly at the true armpit crease so the plump belly stays 100% round!
+  // Per-species pivots (normalized UV: u left->right, v top->bottom); nearSh/nearTip drive the weapon swing.
   const RIG_CONFIG = {
-    nemo:      { cx: 0.57, neckV: 0.45, nearSh: [0.38, 0.50], nearEdge: 0.395, nearTip: [0.31, 0.82], farSh: [0.76, 0.52], farEdge: 0.775, farTip: [0.84, 0.79], crotchU: 0.57, hipV: 0.82 },
-    macchiato: { cx: 0.56, neckV: 0.45, nearSh: [0.37, 0.50], nearEdge: 0.390, nearTip: [0.30, 0.80], farSh: [0.77, 0.52], farEdge: 0.785, farTip: [0.85, 0.78], crotchU: 0.57, hipV: 0.82 },
-    tiagra:    { cx: 0.55, neckV: 0.44, nearSh: [0.36, 0.49], nearEdge: 0.385, nearTip: [0.29, 0.80], farSh: [0.76, 0.50], farEdge: 0.775, farTip: [0.85, 0.78], crotchU: 0.56, hipV: 0.82 },
-    underbite: { cx: 0.57, neckV: 0.44, nearSh: [0.39, 0.49], nearEdge: 0.405, nearTip: [0.33, 0.80], farSh: [0.75, 0.52], farEdge: 0.765, farTip: [0.83, 0.78], crotchU: 0.58, hipV: 0.82 },
-    coco:      { cx: 0.62, neckV: 0.45, nearSh: [0.42, 0.50], nearEdge: 0.435, nearTip: [0.35, 0.82], farSh: [0.83, 0.52], farEdge: 0.845, farTip: [0.92, 0.80], crotchU: 0.62, hipV: 0.82 },
-    carrot:    { cx: 0.57, neckV: 0.48, nearSh: [0.38, 0.53], nearEdge: 0.400, nearTip: [0.31, 0.82], farSh: [0.77, 0.54], farEdge: 0.790, farTip: [0.86, 0.80], crotchU: 0.59, hipV: 0.83 },
-    harry:     { cx: 0.64, neckV: 0.48, nearSh: [0.43, 0.53], nearEdge: 0.445, nearTip: [0.36, 0.81], farSh: [0.85, 0.55], farEdge: 0.865, farTip: [0.93, 0.80], crotchU: 0.64, hipV: 0.83 },
-    bacon:     { cx: 0.55, neckV: 0.48, nearSh: [0.37, 0.52], nearEdge: 0.395, nearTip: [0.29, 0.82], farSh: [0.76, 0.54], farEdge: 0.780, farTip: [0.86, 0.80], crotchU: 0.56, hipV: 0.83 },
-    barbie:    { cx: 0.56, neckV: 0.44, nearSh: [0.35, 0.49], nearEdge: 0.382, nearTip: [0.25, 0.84], farSh: [0.79, 0.52], farEdge: 0.805, farTip: [0.90, 0.81], crotchU: 0.56, hipV: 0.83 },
-    valiente:  { cx: 0.62, neckV: 0.48, nearSh: [0.42, 0.52], nearEdge: 0.435, nearTip: [0.34, 0.82], farSh: [0.84, 0.54], farEdge: 0.855, farTip: [0.93, 0.80], crotchU: 0.62, hipV: 0.83 },
-    sahur:     { cx: 0.53, neckV: 0.39, nearSh: [0.32, 0.43], nearEdge: 0.342, nearTip: [0.27, 0.74], farSh: [0.73, 0.44], farEdge: 0.720, farTip: [0.77, 0.73], crotchU: 0.53, hipV: 0.75 },
-    otter:     { cx: 0.52, neckV: 0.44, nearSh: [0.30, 0.48], nearEdge: 0.320, nearTip: [0.22, 0.80], farSh: [0.76, 0.48], farEdge: 0.760, farTip: [0.84, 0.78], crotchU: 0.52, hipV: 0.83 },
-    wolf:      { cx: 0.57, neckV: 0.46, nearSh: [0.38, 0.50], nearEdge: 0.395, nearTip: [0.31, 0.80], farSh: [0.76, 0.52], farEdge: 0.775, farTip: [0.84, 0.78], crotchU: 0.57, hipV: 0.82 },
-    unicorn:   { cx: 0.54, neckV: 0.46, nearSh: [0.32, 0.50], nearEdge: 0.345, nearTip: [0.22, 0.82], farSh: [0.75, 0.52], farEdge: 0.760, farTip: [0.84, 0.80], crotchU: 0.54, hipV: 0.83 },
-    owl:       { cx: 0.55, neckV: 0.44, nearSh: [0.36, 0.48], nearEdge: 0.380, nearTip: [0.27, 0.76], farSh: [0.75, 0.48], farEdge: 0.765, farTip: [0.83, 0.75], crotchU: 0.55, hipV: 0.82 },
-    redpanda:  { cx: 0.53, neckV: 0.45, nearSh: [0.32, 0.49], nearEdge: 0.345, nearTip: [0.22, 0.81], farSh: [0.76, 0.50], farEdge: 0.770, farTip: [0.86, 0.80], crotchU: 0.53, hipV: 0.83 },
-    panda:     { cx: 0.54, neckV: 0.44, nearSh: [0.31, 0.48], nearEdge: 0.340, nearTip: [0.21, 0.81], farSh: [0.76, 0.50], farEdge: 0.770, farTip: [0.85, 0.79], crotchU: 0.54, hipV: 0.83 },
-    shark:     { cx: 0.56, neckV: 0.45, nearSh: [0.38, 0.49], nearEdge: 0.398, nearTip: [0.33, 0.78], farSh: [0.74, 0.50], farEdge: 0.755, farTip: [0.81, 0.76], crotchU: 0.56, hipV: 0.82 },
+    nemo:      { cx: 0.57, neckV: 0.45, nearSh: [0.38, 0.50], nearTip: [0.31, 0.82], crotchU: 0.57, hipV: 0.82 },
+    macchiato: { cx: 0.56, neckV: 0.45, nearSh: [0.37, 0.50], nearTip: [0.30, 0.80], crotchU: 0.57, hipV: 0.82 },
+    tiagra:    { cx: 0.55, neckV: 0.44, nearSh: [0.36, 0.49], nearTip: [0.29, 0.80], crotchU: 0.56, hipV: 0.82 },
+    underbite: { cx: 0.57, neckV: 0.44, nearSh: [0.39, 0.49], nearTip: [0.33, 0.80], crotchU: 0.58, hipV: 0.82 },
+    coco:      { cx: 0.62, neckV: 0.45, nearSh: [0.42, 0.50], nearTip: [0.35, 0.82], crotchU: 0.62, hipV: 0.82 },
+    carrot:    { cx: 0.57, neckV: 0.48, nearSh: [0.38, 0.53], nearTip: [0.31, 0.82], crotchU: 0.59, hipV: 0.83 },
+    harry:     { cx: 0.64, neckV: 0.48, nearSh: [0.43, 0.53], nearTip: [0.36, 0.81], crotchU: 0.64, hipV: 0.83 },
+    bacon:     { cx: 0.55, neckV: 0.48, nearSh: [0.37, 0.52], nearTip: [0.29, 0.82], crotchU: 0.56, hipV: 0.83 },
+    barbie:    { cx: 0.56, neckV: 0.44, nearSh: [0.35, 0.49], nearTip: [0.25, 0.84], crotchU: 0.56, hipV: 0.83 },
+    valiente:  { cx: 0.62, neckV: 0.48, nearSh: [0.42, 0.52], nearTip: [0.34, 0.82], crotchU: 0.62, hipV: 0.83 },
+    sahur:     { cx: 0.53, neckV: 0.39, nearSh: [0.32, 0.43], nearTip: [0.27, 0.74], crotchU: 0.53, hipV: 0.75 },
+    otter:     { cx: 0.52, neckV: 0.44, nearSh: [0.30, 0.48], nearTip: [0.22, 0.80], crotchU: 0.52, hipV: 0.83 },
+    wolf:      { cx: 0.57, neckV: 0.46, nearSh: [0.38, 0.50], nearTip: [0.31, 0.80], crotchU: 0.57, hipV: 0.82 },
+    unicorn:   { cx: 0.54, neckV: 0.46, nearSh: [0.32, 0.50], nearTip: [0.22, 0.82], crotchU: 0.54, hipV: 0.83 },
+    owl:       { cx: 0.55, neckV: 0.44, nearSh: [0.36, 0.48], nearTip: [0.27, 0.76], crotchU: 0.55, hipV: 0.82 },
+    redpanda:  { cx: 0.53, neckV: 0.45, nearSh: [0.32, 0.49], nearTip: [0.22, 0.81], crotchU: 0.53, hipV: 0.83 },
+    panda:     { cx: 0.54, neckV: 0.44, nearSh: [0.31, 0.48], nearTip: [0.21, 0.81], crotchU: 0.54, hipV: 0.83 },
+    shark:     { cx: 0.56, neckV: 0.45, nearSh: [0.38, 0.49], nearTip: [0.33, 0.78], crotchU: 0.56, hipV: 0.82 },
   };
 
   // Offscreen WebGL viewport with generous padding so raised arms & wide leg strides never clip!
-  const OUT_W = 360;
-  const OUT_H = 380;
+  // 2x supersampled: the sprite is rendered near its native ~480px, then scaled down, for clean edges.
+  const OUT_W = 720;
+  const OUT_H = 760;
   // Padding box in sprite-height units: sprite occupies [0, 1] in Y (bottom=0, top=1), centered at X=0.
   const VIEW_MIN_X = -1.05;
   const VIEW_MAX_X = 1.05;
@@ -163,142 +163,6 @@
     return tex;
   }
 
-  // Decompose a single official HD animal PNG into 3 seamless pixel-matched layers:
-  //   1. bodyCanvas: Head + Torso + Legs (with smooth flank fur fill behind removed arm overhang)
-  //   2. nearArmCanvas: Prominent near throwing arm with soft rounded plush shoulder feather
-  //   3. farArmCanvas: Far balance arm (drawn behind torso so shoulder never shows a seam)
-  function buildSeparatedLayers(img, cfg) {
-    const W = img.naturalWidth;
-    const H = img.naturalHeight;
-
-    const srcC = document.createElement("canvas");
-    srcC.width = W;
-    srcC.height = H;
-    const sctx = srcC.getContext("2d");
-    sctx.drawImage(img, 0, 0);
-    const src = sctx.getImageData(0, 0, W, H).data;
-
-    const bodyC = document.createElement("canvas");
-    bodyC.width = W; bodyC.height = H;
-    const bctx = bodyC.getContext("2d");
-    const bodyImg = bctx.createImageData(W, H);
-    const bd = bodyImg.data;
-
-    const nearC = document.createElement("canvas");
-    nearC.width = W; nearC.height = H;
-    const nctx = nearC.getContext("2d");
-    const nearImg = nctx.createImageData(W, H);
-    const nd = nearImg.data;
-
-    const farC = document.createElement("canvas");
-    farC.width = W; farC.height = H;
-    const fctx = farC.getContext("2d");
-    const farImg = fctx.createImageData(W, H);
-    const fd = farImg.data;
-
-    const [nShU, nShV] = cfg.nearSh;
-    const [fShU, fShV] = cfg.farSh;
-    const nBotV = Math.max(0.885, cfg.nearTip[1] + 0.068);
-    const fBotV = Math.max(0.865, cfg.farTip[1] + 0.065);
-
-    for (let y = 0; y < H; y++) {
-      const v = y / H;
-      // Plump rounded torso flank curve (bulges gently OUTWARD at belly mid-height so torso NEVER looks pinched!)
-      const nT = clamp01((v - nShV) / Math.max(0.1, nBotV - nShV));
-      const fT = clamp01((v - fShV) / Math.max(0.1, fBotV - fShV));
-      const nArmEdge = cfg.nearEdge + Math.sin(nT * Math.PI) * 0.012;
-      const nTorsoFlank = cfg.nearEdge - 0.022 - Math.sin(nT * Math.PI) * 0.024;
-      const fArmEdge = cfg.farEdge - Math.sin(fT * Math.PI) * 0.010;
-      const fTorsoFlank = cfg.farEdge + 0.022 + Math.sin(fT * Math.PI) * 0.020;
-
-      // Capture 100% of the rounded paw bottom cleanly (up to v~0.90) while leaving feet (v>0.92) untouched!
-      const nVertTop = smoothstep(nShV - 0.055, nShV + 0.040, v);
-      const nVertBot = 1.0 - smoothstep(nBotV - 0.015, nBotV + 0.022, v);
-      const nVert = nVertTop * nVertBot;
-
-      const fVertTop = smoothstep(fShV - 0.045, fShV + 0.040, v);
-      const fVertBot = 1.0 - smoothstep(fBotV - 0.015, fBotV + 0.022, v);
-      const fVert = fVertTop * fVertBot;
-
-      // Trim outer arm overhang cleanly all the way past the paw bottom so ZERO ankle whisker remains!
-      const nTrimZone = smoothstep(nShV + 0.035, nShV + 0.11, v) * (1.0 - smoothstep(0.905, 0.935, v));
-      const fTrimZone = smoothstep(fShV + 0.035, fShV + 0.11, v) * (1.0 - smoothstep(0.895, 0.925, v));
-
-      for (let x = 0; x < W; x++) {
-        const u = x / W;
-        const idx = (y * W + x) * 4;
-        const r = src[idx], g = src[idx + 1], b = src[idx + 2], a = src[idx + 3];
-        if (a === 0) continue;
-
-        // 1. Near Arm layer: plump rounded shoulder cap + wide soft inner overlap so shoulder stays 100% plush!
-        const nHoriz = 1.0 - smoothstep(nArmEdge - 0.018, nArmEdge + 0.036, u);
-        const shDist = Math.hypot((u - (nShU + 0.018)) / 0.105, (v - (nShV + 0.048)) / 0.092);
-        const nCap = (1.0 - smoothstep(0.52, 1.0, shDist)) * smoothstep(nShV - 0.05, nShV + 0.02, v);
-        const mNear = clamp01(Math.max(nHoriz * nVert, nCap * 0.92));
-
-        // 2. Far Arm layer: extends 0.075 DEEPER inward behind torso so rotating it NEVER detaches or looks thin!
-        const fHoriz = smoothstep(fArmEdge - 0.085, fArmEdge - 0.015, u);
-        const mFar = clamp01(fHoriz * fVert);
-
-        if (mNear > 0.005) {
-          nd[idx] = r;
-          nd[idx + 1] = g;
-          nd[idx + 2] = b;
-          nd[idx + 3] = Math.round(a * mNear);
-        }
-
-        if (mFar > 0.005) {
-          fd[idx] = r;
-          fd[idx + 1] = g;
-          fd[idx + 2] = b;
-          fd[idx + 3] = Math.round(a * mFar);
-        }
-
-        // 3. Body+Head+Legs layer: preserve FULL chubby rounded belly (only trim outer overhanging arm pixels!)
-        const nBodyKeep = smoothstep(nTorsoFlank - 0.022, nTorsoFlank + 0.024, u);
-        const fBodyKeep = 1.0 - smoothstep(fTorsoFlank - 0.024, fTorsoFlank + 0.022, u);
-        const keepN = 1.0 - nTrimZone * (1.0 - nBodyKeep);
-        const keepF = 1.0 - fTrimZone * (1.0 - fBodyKeep);
-        const bodyKeep = clamp01(Math.min(keepN, keepF));
-
-        if (bodyKeep > 0.005) {
-          let br = r, bg = g, bb = b;
-          // Smoothly blend inward flank fur over any arm-shadow crease near the rounded flank edge
-          if (nTrimZone > 0.15 && u < nArmEdge + 0.025 && u > nTorsoFlank - 0.025) {
-            const sampleX = Math.min(W - 1, Math.round((nArmEdge + 0.055) * W));
-            const sIdx = (y * W + sampleX) * 4;
-            if (src[sIdx + 3] > 180) {
-              const blend = clamp01((nArmEdge + 0.025 - u) / 0.075) * nTrimZone * 0.78;
-              const shade = 0.94;
-              br = Math.round(r * (1 - blend) + src[sIdx] * shade * blend);
-              bg = Math.round(g * (1 - blend) + src[sIdx + 1] * shade * blend);
-              bb = Math.round(b * (1 - blend) + src[sIdx + 2] * shade * blend);
-            }
-          } else if (fTrimZone > 0.15 && u > fArmEdge - 0.025 && u < fTorsoFlank + 0.025) {
-            const sampleX = Math.max(0, Math.round((fArmEdge - 0.055) * W));
-            const sIdx = (y * W + sampleX) * 4;
-            if (src[sIdx + 3] > 180) {
-              const blend = clamp01((u - (fArmEdge - 0.025)) / 0.075) * fTrimZone * 0.72;
-              const shade = 0.94;
-              br = Math.round(r * (1 - blend) + src[sIdx] * shade * blend);
-              bg = Math.round(g * (1 - blend) + src[sIdx + 1] * shade * blend);
-              bb = Math.round(b * (1 - blend) + src[sIdx + 2] * shade * blend);
-            }
-          }
-          bd[idx] = br;
-          bd[idx + 1] = bg;
-          bd[idx + 2] = bb;
-          bd[idx + 3] = Math.round(a * bodyKeep);
-        }
-      }
-    }
-
-    bctx.putImageData(bodyImg, 0, 0);
-    nctx.putImageData(nearImg, 0, 0);
-    fctx.putImageData(farImg, 0, 0);
-    return { bodyC, nearC, farC };
-  }
-
   // Build triangulated 2D grid mesh with optional vertical crotch slit so left/right legs separate cleanly!
   function buildGridMesh(cols, rows, aspect, slitU, slitStartV) {
     const uvs = [];
@@ -377,15 +241,13 @@
 
     const cfg = RIG_CONFIG[animalId] || RIG_CONFIG.nemo;
     const aspect = img.naturalWidth / img.naturalHeight;
-    const { bodyC, nearC, farC } = buildSeparatedLayers(img, cfg);
-
-    // Body mesh has 20x24 grid with clean vertical crotch slit ONLY in the lower leg zone (v >= 0.87) so belly NEVER cracks!
+    
+    // Single un-split mesh: the arms stay painted on the body, so nothing can smear or detach.
+    // Crotch slit ONLY in the lower leg zone (v >= 0.87) so the belly never cracks.
     const bodyMesh = buildGridMesh(20, 24, aspect, cfg.crotchU, Math.min(0.89, cfg.hipV + 0.055));
-    // Arm meshes are dense smooth 14x18 grids for plush shoulder+elbow curve bending!
-    const armMesh = buildGridMesh(14, 18, aspect, null, null);
 
     // Pre-upload static UV & index buffers once per animal for blazing 60fps performance
-    for (const m of [bodyMesh, armMesh]) {
+    for (const m of [bodyMesh]) {
       m.uvGpu = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, m.uvGpu);
       gl.bufferData(gl.ARRAY_BUFFER, m.uvs, gl.STATIC_DRAW);
@@ -399,11 +261,8 @@
       srcImg: img,
       cfg,
       aspect,
-      texBody: uploadTexture(bodyC),
-      texNear: uploadTexture(nearC),
-      texFar: uploadTexture(farC),
+      texBody: uploadTexture(img),
       bodyMesh,
-      armMesh,
     };
     animalCache.set(animalId, entry);
     return entry;
@@ -460,38 +319,6 @@
     return [px, py];
   }
 
-  // Transform a single arm vertex with 2-segment plush bend (shoulder rotation + soft elbow flex)
-  // while keeping the shoulder welded seamlessly to the torso transform!
-  function deformArmVertex(x, y, u, v, shUV, tipUV, armRot, elbowBend, cfg, aspect, pose) {
-    const hipX = (cfg.cx - 0.5) * aspect;
-    const hipY = 1.0 - cfg.hipV;
-    const shX = (shUV[0] - 0.5) * aspect;
-    const shY = 1.0 - shUV[1];
-    const tipY = 1.0 - tipUV[1];
-    const armLen = Math.max(0.15, shY - tipY);
-
-    // Distance fraction along arm from shoulder (0) to paw tip (1)
-    const along = clamp01((shY - y) / armLen);
-    // Soft plush shoulder bend (0 at upper shoulder blend -> 1 along mid/lower arm)
-    const shInfluence = smoothstep(-0.08, 0.24, (shY - y) / armLen);
-    const elbowInfluence = smoothstep(0.32, 0.92, along);
-
-    // 1. Rotate arm around shoulder pivot
-    let [ax, ay] = rotPt(x, y, shX, shY, armRot * shInfluence, 0, 0);
-
-    // 2. Soft elbow bend around mid-arm joint (already rotated by shoulder)
-    if (Math.abs(elbowBend) > 0.001 && elbowInfluence > 0.001) {
-      const [ex, ey] = rotPt(shX, shY - armLen * 0.48, shX, shY, armRot, 0, 0);
-      const [bx, by] = rotPt(ax, ay, ex, ey, elbowBend * elbowInfluence, 0, 0);
-      ax = bx;
-      ay = by;
-    }
-
-    // 3. Apply torso lean/coil so shoulder stays 100% locked to the moving torso!
-    const [fx, fy] = rotPt(ax, ay, hipX, hipY, pose.torsoRot || 0, pose.torsoTx || 0, pose.torsoTy || 0);
-    return [fx, fy];
-  }
-
   function drawMeshPass(mesh, tex, tint) {
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.uniform4f(locTint, tint[0], tint[1], tint[2], tint[3]);
@@ -510,7 +337,7 @@
   }
 
   function renderToOffscreen(entry, pose, tint) {
-    const { cfg, aspect, bodyMesh, armMesh } = entry;
+    const { cfg, aspect, bodyMesh } = entry;
 
     gl.viewport(0, 0, OUT_W, OUT_H);
     gl.clearColor(0, 0, 0, 0);
@@ -519,23 +346,7 @@
     gl.uniform4f(locBounds, VIEW_MIN_X, VIEW_MAX_X, VIEW_MIN_Y, VIEW_MAX_Y);
     gl.uniform1i(locTex, 0);
 
-    // --- PASS 1 (Back): Far Arm Mesh ---
-    {
-      const src = armMesh.basePos;
-      const dst = armMesh.deformedPos;
-      const uvs = armMesh.uvs;
-      const farRot = pose.farArmRot || 0;
-      const farElbow = pose.farArmElbow || 0;
-      for (let i = 0; i < armMesh.count; i++) {
-        const j = i * 2;
-        const [rx, ry] = deformArmVertex(src[j], src[j + 1], uvs[j], uvs[j + 1], cfg.farSh, cfg.farTip, farRot, farElbow, cfg, aspect, pose);
-        dst[j] = rx;
-        dst[j + 1] = ry;
-      }
-      drawMeshPass(armMesh, entry.texFar, tint);
-    }
-
-    // --- PASS 2 (Middle): Body + Head + 2-Leg Mesh ---
+    // Body + Head + 2-Leg Mesh
     {
       const src = bodyMesh.basePos;
       const dst = bodyMesh.deformedPos;
@@ -549,37 +360,20 @@
       }
       drawMeshPass(bodyMesh, entry.texBody, tint);
     }
-
-    // --- PASS 3 (Front): Near Throwing Arm Mesh ---
-    {
-      const src = armMesh.basePos;
-      const dst = armMesh.deformedPos;
-      const uvs = armMesh.uvs;
-      const nearRot = pose.nearArmRot || 0;
-      const nearElbow = pose.nearArmElbow || 0;
-      for (let i = 0; i < armMesh.count; i++) {
-        const j = i * 2;
-        const [rx, ry] = deformArmVertex(src[j], src[j + 1], uvs[j], uvs[j + 1], cfg.nearSh, cfg.nearTip, nearRot, nearElbow, cfg, aspect, pose);
-        dst[j] = rx;
-        dst[j + 1] = ry;
-      }
-      drawMeshPass(armMesh, entry.texNear, tint);
-    }
   }
 
-  // Compute exact transformed paw position in 2D character local coordinates (feet at y = +5, height = targetH)
+  // Weapon swing path (feet at y = +5, height = targetH): the weapon orbits the near shoulder on its own
+  // while the body sprite only leans, so no pixels of the character have to be cut out and rotated.
   function getPawLocalPos(animalId, img, targetH, pose) {
     const cfg = RIG_CONFIG[animalId] || RIG_CONFIG.nemo;
     const aspect = (img && img.complete && img.naturalWidth > 0) ? (img.naturalWidth / img.naturalHeight) : 0.85;
-    const tipX = (cfg.nearTip[0] - 0.5) * aspect;
-    const tipY = 1.0 - cfg.nearTip[1];
-    const [rx, ry] = deformArmVertex(
-      tipX, tipY, cfg.nearTip[0], cfg.nearTip[1],
-      cfg.nearSh, cfg.nearTip,
-      pose.nearArmRot || 0, pose.nearArmElbow || 0,
-      cfg, aspect, pose
-    );
-    // Map sprite unit coords (X in [-aspect/2, aspect/2], Y in [0, 1] bottom->top) to canvas local coords (Y bottom = +5, top = 5 - targetH)
+    const toLocal = (uv) => [(uv[0] - 0.5) * aspect, 1.0 - uv[1]];
+    const [tipX, tipY] = toLocal(cfg.nearTip);
+    const [shX, shY] = toLocal(cfg.nearSh);
+    const swing = (pose.nearArmRot || 0) + (pose.nearArmElbow || 0) * 0.5;
+    const [ax, ay] = rotPt(tipX, tipY, shX, shY, swing, 0, 0);
+    const hipX = (cfg.cx - 0.5) * aspect;
+    const [rx, ry] = rotPt(ax, ay, hipX, 1.0 - cfg.hipV, pose.torsoRot || 0, pose.torsoTx || 0, pose.torsoTy || 0);
     return {
       x: rx * targetH,
       y: 5 - ry * targetH,
@@ -613,6 +407,8 @@
     const dstY = 5 - VIEW_MAX_Y * targetH;
     const dstH = (VIEW_MAX_Y - VIEW_MIN_Y) * targetH;
 
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(glCanvas, 0, 0, OUT_W, OUT_H, dstX, dstY, dstW, dstH);
     return true;
   }
